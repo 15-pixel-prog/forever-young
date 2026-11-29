@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.4.2 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.4.3 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -944,7 +944,7 @@ function phaseOf(d = new Date()) {
   const h = d.getHours() + d.getMinutes() / 60;
   return h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16.5 ? "day" : h >= 16.5 && h < 19.5 ? "sunset" : "night";
 }
-const SPR = {"walker1":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker1b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"skater":{"w":144,"h":173,"n":43,"ax":72,"ay":170,"seq":{"push":[0,1,2,3,4,5,6,7,8,9,10,11,12],"roll":[13,14,15],"trick":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],"idle":[40,41,42]}},"anims":{"home":{"phases":["morning","day","sunset","night"],"regions":[{"id":"foot","x":885,"y":294,"w":58,"h":63,"row":0,"cols":8,"n":8,"hold":1,"music":true,"loop":false,"rest":null},{"id":"head","x":691,"y":242,"w":80,"h":77,"row":63,"cols":8,"n":8,"hold":1,"music":true,"loop":false,"rest":null},{"id":"gecko","x":81,"y":413,"w":34,"h":30,"row":140,"cols":8,"n":11,"hold":2,"music":false,"loop":false,"rest":[40,150]},{"id":"tail","x":572,"y":293,"w":34,"h":41,"row":200,"cols":8,"n":10,"hold":2,"music":false,"loop":false,"rest":[30,110]},{"id":"breath","x":549,"y":261,"w":42,"h":29,"row":282,"cols":8,"n":2,"hold":18,"music":false,"loop":true,"rest":null}]}}};
+const SPR = {"walker1":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker1b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"skater":{"w":144,"h":173,"n":43,"ax":72,"ay":170,"seq":{"push":[0,1,2,3,4,5,6,7,8,9,10,11,12],"roll":[13,14,15],"trick":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],"idle":[40,41,42]}},"anims":{"home":{"phases":["morning","day","sunset","night"],"regions":[{"id":"foot","x":885,"y":294,"w":58,"h":63,"row":0,"cols":8,"n":12,"hold":1,"music":true,"loop":false,"rest":null},{"id":"head","x":691,"y":242,"w":80,"h":77,"row":126,"cols":8,"n":12,"hold":1,"music":true,"loop":false,"rest":null},{"id":"gecko","x":81,"y":413,"w":34,"h":30,"row":280,"cols":8,"n":11,"hold":2,"music":false,"loop":false,"rest":[40,150]},{"id":"tail","x":572,"y":293,"w":34,"h":41,"row":340,"cols":8,"n":10,"hold":2,"music":false,"loop":false,"rest":[30,110]},{"id":"breath","x":549,"y":261,"w":42,"h":29,"row":422,"cols":8,"n":2,"hold":18,"music":false,"loop":true,"rest":null}]}}};
 const Scene = (() => {
   const NW = 960, NH = 540;
   const cv = $("#scene"), ctx = cv.getContext("2d");
