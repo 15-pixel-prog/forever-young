@@ -253,7 +253,7 @@ body.mm #w-mini .tb button{-webkit-app-region:no-drag}
 #volpop .vnum{font-weight:700;font-size:18px;min-width:3ch;text-align:center}
 #volpop label{display:flex;align-items:center;gap:6px;font-size:16px;cursor:pointer}
 #volpop .vnote{font-size:13px;color:#555;text-align:center;line-height:1.25}
-#themes{max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#40597f transparent}
+#themes{max-height:404px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#40597f transparent}
 .th-row.mix .n{background:linear-gradient(90deg,#36D9EF,#ff6fa5,#E9A444);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ───────── phone layout (added by tools/build_mobile.py; the desktop page does not carry this) ───────── */
@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.4.7 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.5.0 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -477,7 +477,7 @@ html,body{overscroll-behavior:none}
    (Authorization Code + PKCE; nothing secret is stored in this page — the tokens stay in this phone's browser storage).
    The Spotify request, playback, song-picking and command code is copied in from app/desktop/main.cjs when this is built, so both versions share one set of rules. */
 (() => {
-  const LIB = {"v":3,"era":{"from":2000,"to":2013,"core":[2007,2010]},"themes":{"after-school":{"artists":[{"n":"Avril Lavigne","id":"0p4nmQO2msCgU4IF37Wi3j"},{"n":"Simple Plan","id":"2p4FqHnazRucYQHyDCdBrJ"}],"ids":["5xEM5hIgJ1jjgcEBfpkt2F","1jlG3KJ3gdYmhfuySFfpO1","00Mb3DuaIH1kjrwOku9CGU","2z4U9d5OAA4YLNXoCgioxo","54JKnDB3CzVu8wNAOM27BI","6sqNctd7MlJoKDOxPVCAvU","5XHf9PBxxHmJFuiDkGNIOA","5OuP08bgU2H7ZeDQQFQ6q8","0rqCCH30sxXPlMYoo2mk2A","4bia7OWZPoswlzXCqESYrR","471JGLzHPrgM4lS9mNOEIt","45hOioMDJktr86iKDHC8gr","0cZDC7uxNK8lqQ3GgyvCnD","4j3X4KX8rURekAVIFUhI23","6otiaV2fagE3s8IvP6WkwG","0I329vpTJRdSRjEcWaQsSL","1ZkuZUZf872L6l5XTCeuPz","10rChmECwPcvTTj4w07hq4","7sziTn5nHwrWf4K7gISaaU","518x7yFVDLkbOWNH0SOe9p","7mGk4gOciSMNc4W1S5W5dy","6rT0BKAbg4y35tukHcfk4N","3y2kWqVwRjwU49sbz5QGRD","6Ous3W4YQyJIXmDq4CyHya","2khCn0FtcHpiOPRchJxjfs","3gLhyrYm31eRAmr6DRMECX"],"loose":[]},"street-culture":{"artists":[{"n":"BIGBANG","id":"4Kxlr1PRlDKEB0ekOCyHgX","q":["빅뱅"]},{"n":"2NE1","id":"1l0mKo96Jh9HVYONcRl3Yp"},{"n":"G-DRAGON","id":"30b9WulBM8sFuBo17nNq9c","q":["지드래곤"]},{"n":"Nicki Minaj","id":"0hCNtLu0JehylgoiP8L4Gh"},{"n":"iKON","id":"5qRSs6mvI17zrkJpOHkCoM","late":true},{"n":"B.I","id":"0UntV1Bw2hk3fbRrm9eMP6","late":true}],"ids":["5UteR9bUlDg8I70brft1Vh","2EwOnaGCrPjbmyZlt76NN4","0duGEEnNcvRgkeoZVx6qFu","1ErdaM9N7EJ7trhXFnDECg","193m2rJhVvkjr9c8acLoxZ","6bdrK3DnKZWfAsvO21oj1q","63J1RStsmoVKXNTCHRNxii","0HfsCAv2Bh9bJNxjD8Sm7S","29yVLesUDgcKvnTdipu3rw","5BzfRtVjyC4wbISHdbCvWL"],"loose":["4i115Ijs5MbfNBYpNsM0Sq","6mTFH5acKqe2fpxuFmiDjr","0VWmUJ3V0HFHgDwnLh9eli","6M78En84cFYQxdYABC2fZO","4aIgmON0kGOFooTuiIh2KS","3TSLqZssCoCdDlMhCJ08XW","3miMeSGd7rzJEtuhQnzm0f","4pZi0VxU2C8zuxCYfEtFuL","7GLlnuHjYIKy3YR59ziaQe","2rR2h6ApCN1NG8fi4pq85G","3BqfHyw9cLm6POreivziWN","4zXViIlvKDAjvIG5Keff87","1TmvMsKakEUCtLgkGYEZp4","1HEPfv1KllCYnVC1VmcpgD","4EwNWRBWdZ6bgvxRHlZ8OO"]},"endless-summer":{"artists":[{"n":"Katy Perry"},{"n":"Taylor Swift"},{"n":"Carly Rae Jepsen"},{"n":"Owl City","id":"07QEuhtrNmmZ0zEcqE9SF6"}],"ids":["7sziTn5nHwrWf4K7gISaaU"],"loose":["67Zrgf1AUktvq39nMq0k5M"]},"memory-lane":{"artists":[{"n":"Adele","id":"4dpARuHxo51G3z768sgnrY"},{"n":"LEE HI","id":"7cVZApDoQZpS447nHTsNqu","q":["이하이"]},{"n":"Gotye","id":"2AsusXITU8P25dlRNhcAbG"},{"n":"AKMU","id":"6OwKE9Ez6ALxpTaKcT5ayv","q":["악동뮤지션"]},{"n":"WINNER","id":"5DuzBeOgFwViFcv00Q5PFb","late":true}],"ids":[],"loose":["4OSBTYWVwsQhGLF9NHvIbR","563SfWAHJs4FBZMkRN0IFN","6O5TrlFWTYvznd9fMC0VvU","3bNv3VuUOKgrf5hu3YcuRo","273QnyCvJB65rScHJ1nPZb","1Yk0cQdMLx5RzzFTYwmuld","0gplL1WMoJ6iYaPgMCL0gX","3di5hcvxxciiqwMH1jarhY","6DEMMeWXfmFAXgDUMMzeg6","1MMuD3VaVq7qqfvRgSrbRs","6MksZu2sx5jzoPszxbRZMw","0iQ7Nc2YhlyGHeUi4R8Gl6","4BSluGpjdLQihMmKgHXMxp","7LK8PsXpWP2okRiC5VnlLP","6G4z9WbxyEeWdEQTfShACT","0JL7DoEqAUcOntWmBuOSdh","4PvVKyqJ6pLVi5HKpAjTPc","6NGRPL3AYwMAYkJh4EsZEU"]},"showtime":{"artists":[{"n":"Glee Cast","id":"0SCbttzoZTnLFebDYmAWCm"},{"n":"Lady Gaga"},{"n":"Rihanna"},{"n":"T-ARA","id":"1R52cwGf75yTf7I3Q0Irf8","q":["티아라"]},{"n":"BLACKPINK","id":"41MozSoPIsD1dJM0CLPjZF","late":true}],"ids":["3w0kbTGhBX8cvlQ7y8nPFb","0GtFgR54C5c6JMR998K6NT","6rjnRocdCULjLF61x2NR5e","1REX2q4Fverp8zH7KuSeZC","1zugfOhn6BebboqGcpUlba","5iYUt3rsgrGFU0nugdhYwj","3iAvTn62s7rvE6hm6fFodt","5gKfjl3XR7Oqf07gkjwLQk","5eYAZko7TMVUh6e2GGrmJX","4hBW3h6FnQNh7NRmyxLLG7","2kXnOV5df9njPkGKOiYDfr","7qekEQyGFRim7qNhxzkaLo","4Mpl9b4soNq6nILUkDTZZv","45njh5MiKw2VLaQQcwf4vt","27av1iaKazXJhMUERbRmK4","6Mqw9xwYTPj4PwgeBmggNX","43RFxeGkMUI7yhgPx3pojZ","3QqBjk2zXGE9nKTTrZNhHT","4DPEyZWPhRilf27HM1pUYB","3Q6ny7MOETlpX1VE83CzZE"],"loose":[]},"forever-mix":{"artists":[{"n":"Avril Lavigne","id":"0p4nmQO2msCgU4IF37Wi3j"},{"n":"Simple Plan","id":"2p4FqHnazRucYQHyDCdBrJ"},{"n":"BIGBANG","id":"4Kxlr1PRlDKEB0ekOCyHgX","q":["빅뱅"]},{"n":"2NE1","id":"1l0mKo96Jh9HVYONcRl3Yp"},{"n":"G-DRAGON","id":"30b9WulBM8sFuBo17nNq9c","q":["지드래곤"]},{"n":"Nicki Minaj","id":"0hCNtLu0JehylgoiP8L4Gh"},{"n":"iKON","id":"5qRSs6mvI17zrkJpOHkCoM","late":true},{"n":"B.I","id":"0UntV1Bw2hk3fbRrm9eMP6","late":true},{"n":"Katy Perry"},{"n":"Taylor Swift"},{"n":"Carly Rae Jepsen"},{"n":"Owl City","id":"07QEuhtrNmmZ0zEcqE9SF6"},{"n":"Adele","id":"4dpARuHxo51G3z768sgnrY"},{"n":"LEE HI","id":"7cVZApDoQZpS447nHTsNqu","q":["이하이"]},{"n":"Gotye","id":"2AsusXITU8P25dlRNhcAbG"},{"n":"AKMU","id":"6OwKE9Ez6ALxpTaKcT5ayv","q":["악동뮤지션"]},{"n":"WINNER","id":"5DuzBeOgFwViFcv00Q5PFb","late":true},{"n":"Glee Cast","id":"0SCbttzoZTnLFebDYmAWCm"},{"n":"Lady Gaga"},{"n":"Rihanna"},{"n":"T-ARA","id":"1R52cwGf75yTf7I3Q0Irf8","q":["티아라"]},{"n":"BLACKPINK","id":"41MozSoPIsD1dJM0CLPjZF","late":true}],"ids":["5xEM5hIgJ1jjgcEBfpkt2F","1jlG3KJ3gdYmhfuySFfpO1","00Mb3DuaIH1kjrwOku9CGU","2z4U9d5OAA4YLNXoCgioxo","54JKnDB3CzVu8wNAOM27BI","6sqNctd7MlJoKDOxPVCAvU","5XHf9PBxxHmJFuiDkGNIOA","5OuP08bgU2H7ZeDQQFQ6q8","0rqCCH30sxXPlMYoo2mk2A","4bia7OWZPoswlzXCqESYrR","471JGLzHPrgM4lS9mNOEIt","45hOioMDJktr86iKDHC8gr","0cZDC7uxNK8lqQ3GgyvCnD","4j3X4KX8rURekAVIFUhI23","6otiaV2fagE3s8IvP6WkwG","0I329vpTJRdSRjEcWaQsSL","1ZkuZUZf872L6l5XTCeuPz","10rChmECwPcvTTj4w07hq4","7sziTn5nHwrWf4K7gISaaU","518x7yFVDLkbOWNH0SOe9p","7mGk4gOciSMNc4W1S5W5dy","6rT0BKAbg4y35tukHcfk4N","3y2kWqVwRjwU49sbz5QGRD","6Ous3W4YQyJIXmDq4CyHya","2khCn0FtcHpiOPRchJxjfs","3gLhyrYm31eRAmr6DRMECX","5UteR9bUlDg8I70brft1Vh","2EwOnaGCrPjbmyZlt76NN4","0duGEEnNcvRgkeoZVx6qFu","1ErdaM9N7EJ7trhXFnDECg","193m2rJhVvkjr9c8acLoxZ","6bdrK3DnKZWfAsvO21oj1q","63J1RStsmoVKXNTCHRNxii","0HfsCAv2Bh9bJNxjD8Sm7S","29yVLesUDgcKvnTdipu3rw","5BzfRtVjyC4wbISHdbCvWL","3w0kbTGhBX8cvlQ7y8nPFb","0GtFgR54C5c6JMR998K6NT","6rjnRocdCULjLF61x2NR5e","1REX2q4Fverp8zH7KuSeZC","1zugfOhn6BebboqGcpUlba","5iYUt3rsgrGFU0nugdhYwj","3iAvTn62s7rvE6hm6fFodt","5gKfjl3XR7Oqf07gkjwLQk","5eYAZko7TMVUh6e2GGrmJX","4hBW3h6FnQNh7NRmyxLLG7","2kXnOV5df9njPkGKOiYDfr","7qekEQyGFRim7qNhxzkaLo","4Mpl9b4soNq6nILUkDTZZv","45njh5MiKw2VLaQQcwf4vt","27av1iaKazXJhMUERbRmK4","6Mqw9xwYTPj4PwgeBmggNX","43RFxeGkMUI7yhgPx3pojZ","3QqBjk2zXGE9nKTTrZNhHT","4DPEyZWPhRilf27HM1pUYB","3Q6ny7MOETlpX1VE83CzZE"],"loose":["4i115Ijs5MbfNBYpNsM0Sq","6mTFH5acKqe2fpxuFmiDjr","0VWmUJ3V0HFHgDwnLh9eli","6M78En84cFYQxdYABC2fZO","4aIgmON0kGOFooTuiIh2KS","3TSLqZssCoCdDlMhCJ08XW","3miMeSGd7rzJEtuhQnzm0f","4pZi0VxU2C8zuxCYfEtFuL","7GLlnuHjYIKy3YR59ziaQe","2rR2h6ApCN1NG8fi4pq85G","3BqfHyw9cLm6POreivziWN","4zXViIlvKDAjvIG5Keff87","1TmvMsKakEUCtLgkGYEZp4","1HEPfv1KllCYnVC1VmcpgD","4EwNWRBWdZ6bgvxRHlZ8OO","67Zrgf1AUktvq39nMq0k5M","4OSBTYWVwsQhGLF9NHvIbR","563SfWAHJs4FBZMkRN0IFN","6O5TrlFWTYvznd9fMC0VvU","3bNv3VuUOKgrf5hu3YcuRo","273QnyCvJB65rScHJ1nPZb","1Yk0cQdMLx5RzzFTYwmuld","0gplL1WMoJ6iYaPgMCL0gX","3di5hcvxxciiqwMH1jarhY","6DEMMeWXfmFAXgDUMMzeg6","1MMuD3VaVq7qqfvRgSrbRs","6MksZu2sx5jzoPszxbRZMw","0iQ7Nc2YhlyGHeUi4R8Gl6","4BSluGpjdLQihMmKgHXMxp","7LK8PsXpWP2okRiC5VnlLP","6G4z9WbxyEeWdEQTfShACT","0JL7DoEqAUcOntWmBuOSdh","4PvVKyqJ6pLVi5HKpAjTPc","6NGRPL3AYwMAYkJh4EsZEU"]}}};
+  const LIB = {"v":4,"era":{"from":1999,"to":2013,"core":[2007,2010]},"themes":{"after-school":{"songs":[["Avril Lavigne","Complicated",2002],["Avril Lavigne","Sk8er Boi",2002],["Avril Lavigne","I'm with You",2002],["Avril Lavigne","My Happy Ending",2004],["Avril Lavigne","Nobody's Home",2004],["Avril Lavigne","Don't Tell Me",2004],["Avril Lavigne","Girlfriend",2007],["Avril Lavigne","When You're Gone",2007],["Avril Lavigne","Hot",2007],["Avril Lavigne","What the Hell",2011],["Avril Lavigne","Smile",2011],["Avril Lavigne","Here's to Never Growing Up",2013],["Miley Cyrus","See You Again",2007],["Miley Cyrus","7 Things",2008],["Miley Cyrus","The Climb",2009],["Miley Cyrus","Party in the U.S.A.",2009],["Miley Cyrus","Can't Be Tamed",2010],["Miley Cyrus","We Can't Stop",2013],["Miley Cyrus","Wrecking Ball",2013],["Hannah Montana","The Best of Both Worlds",2006],["Kelly Clarkson","Since U Been Gone",2004],["Kelly Clarkson","Behind These Hazel Eyes",2005],["Kelly Clarkson","My Life Would Suck Without You",2009],["Kelly Clarkson",["Stronger (What Doesn't Kill You)","Stronger"],2011],["Paramore","Misery Business",2007],["Paramore","The Only Exception",2009],["Paramore","Still into You",2013],["The All-American Rejects","Gives You Hell",2008],["The All-American Rejects","Dirty Little Secret",2005],["Jonas Brothers","Burnin' Up",2008],["Jonas Brothers","S.O.S",2007],["Hilary Duff","So Yesterday",2003],["Hilary Duff","Come Clean",2003],["Fall Out Boy","Sugar, We're Goin Down",2005],["Fall Out Boy","Thnks fr th Mmrs",2007],["Taylor Swift","You Belong with Me",2009],["Demi Lovato","Skyscraper",2011],["Selena Gomez & The Scene","Love You Like a Love Song",2011],["Vanessa Carlton","A Thousand Miles",2002]]},"street-culture":{"songs":[["BIGBANG",["거짓말","LIES"],2007],["BIGBANG",["마지막 인사","LAST FAREWELL"],2007],["BIGBANG",["하루하루","HARU HARU"],2008],["BIGBANG",["붉은 노을","SUNSET GLOW"],2008],["BIGBANG","TONIGHT",2011],["BIGBANG","LOVE SONG",2011],["BIGBANG","BLUE",2012],["BIGBANG","BAD BOY",2012],["BIGBANG","FANTASTIC BABY",2012],["BIGBANG","MONSTER",2012],["BIGBANG","LOSER",2015],["BIGBANG","BANG BANG BANG",2015],["2NE1","FIRE",2009],["2NE1","I DON'T CARE",2009],["2NE1","CAN'T NOBODY",2010],["2NE1","GO AWAY",2010],["2NE1","CLAP YOUR HANDS",2010],["2NE1","LONELY",2011],["2NE1",["내가 제일 잘 나가","I AM THE BEST"],2011],["2NE1","UGLY",2011],["2NE1","I LOVE YOU",2012],["2NE1","FALLING IN LOVE",2013],["2NE1","MISSING YOU",2013],["2NE1","COME BACK HOME",2014],["G-DRAGON","HEARTBREAKER",2009],["G-DRAGON","BREATHE",2009],["G-DRAGON","BUTTERFLY",2009],["G-DRAGON","ONE OF A KIND",2012],["G-DRAGON",["그 XX","THAT XX"],2012],["G-DRAGON",["크레용","CRAYON"],2012],["G-DRAGON",["삐딱하게","CROOKED"],2013],["GD&TOP",["뻑이가요","KNOCK OUT"],2010],["GD&TOP","HIGH HIGH",2010],["TAEYANG",["나만 바라봐","ONLY LOOK AT ME"],2008],["TAEYANG","WEDDING DRESS",2009],["TAEYANG","I NEED A GIRL",2010],["TAEYANG",["눈, 코, 입","EYES, NOSE, LIPS"],2014],["CL",["나쁜 기집애","THE BADDEST FEMALE"],2013],["CL","HELLO BITCHES",2015],["PSY","Gangnam Style",2012],["Nicki Minaj","Super Bass",2011],["Nicki Minaj","Starships",2012],["Nicki Minaj","Pound The Alarm",2012],["Black Eyed Peas","Boom Boom Pow",2009],["Flo Rida",["Low (feat. T-Pain)","Low"],2007],["Kanye West","Stronger",2007],["iKON",["사랑을 했다","LOVE SCENARIO"],2018],["iKON",["취향저격","MY TYPE"],2015],["BOBBY",["사랑 그게 뭔데","I LOVE YOU"],2017],["B.I","BTBT",2022]]},"endless-summer":{"songs":[["Katy Perry","I Kissed A Girl",2008],["Katy Perry","Hot N Cold",2008],["Katy Perry","Waking Up In Vegas",2009],["Katy Perry","California Gurls",2010],["Katy Perry","Teenage Dream",2010],["Katy Perry","Firework",2010],["Katy Perry","E.T.",2011],["Katy Perry","Last Friday Night (T.G.I.F.)",2011],["Katy Perry","Part Of Me",2012],["Katy Perry","Wide Awake",2012],["Katy Perry","Roar",2013],["Taylor Swift","Our Song",2007],["Taylor Swift","Love Story",2008],["Taylor Swift","Fifteen",2008],["Taylor Swift","Mine",2010],["Taylor Swift","We Are Never Ever Getting Back Together",2012],["Taylor Swift","I Knew You Were Trouble.",2012],["Taylor Swift","22",2012],["Carly Rae Jepsen","Call Me Maybe",2012],["Carly Rae Jepsen","This Kiss",2012],["Carly Rae Jepsen","Tonight I'm Getting Over You",2012],["Owl City","Fireflies",2009],["Owl City","Vanilla Twilight",2009],["Owl City","Good Time",2012],["Jason Mraz","I'm Yours",2008],["Jason Mraz","Lucky",2008],["Train","Hey, Soul Sister",2009],["Kesha",["TiK ToK","Tik Tok"],2009],["Colbie Caillat","Bubbly",2007],["Bruno Mars","Just the Way You Are",2010],["Bruno Mars","The Lazy Song",2011],["Bruno Mars","Treasure",2013],["Maroon 5","Moves Like Jagger",2011],["Maroon 5","Payphone",2012],["LMFAO","Party Rock Anthem",2011],["Jason Derulo","Whatcha Say",2009],["Kesha","Your Love Is My Drug",2010],["Justin Bieber","Baby",2010]]},"memory-lane":{"songs":[["Adele","Hometown Glory",2007],["Adele","Chasing Pavements",2008],["Adele","Make You Feel My Love",2008],["Adele","Rolling in the Deep",2010],["Adele","Someone Like You",2011],["Adele","Set Fire to the Rain",2011],["Adele","Turning Tables",2011],["Adele","Skyfall",2012],["Westlife","Swear It Again",1999],["Westlife","Flying Without Wings",1999],["Westlife","My Love",2000],["Westlife","Uptown Girl",2001],["Westlife","World of Our Own",2001],["Westlife","Queen of My Heart",2001],["Westlife","Unbreakable",2002],["Westlife","You Raise Me Up",2005],["Backstreet Boys","I Want It That Way",1999],["Backstreet Boys","Show Me the Meaning of Being Lonely",1999],["Backstreet Boys","Shape of My Heart",2000],["Backstreet Boys","The Call",2001],["Backstreet Boys","Drowning",2001],["Backstreet Boys","More than That",2001],["Backstreet Boys","Incomplete",2005],["Backstreet Boys","Inconsolable",2007],["LEE HI","1,2,3,4",2012],["LEE HI","IT'S OVER",2012],["LEE HI","ROSE",2013],["LEE HI",["한숨","BREATHE"],2016],["Gotye","Somebody That I Used To Know",2011],["James Blunt","You're Beautiful",2005],["Daniel Powter","Bad Day",2005],["Lifehouse","You and Me",2005],["Leona Lewis","Bleeding Love",2007],["Coldplay","The Scientist",2002],["Coldplay","Viva La Vida",2008],["Snow Patrol","Chasing Cars",2006],["The Script","Breakeven",2008],["Bruno Mars","Grenade",2010],["Michael Bublé","Home",2005],["AKMU","200%",2014],["AKMU","Give Love",2014],["WINNER",["공허해","EMPTY"],2014],["WINNER","REALLY REALLY",2017]]},"showtime":{"songs":[["Lady Gaga","Just Dance",2008],["Lady Gaga","Poker Face",2008],["Lady Gaga","LoveGame",2009],["Lady Gaga","Paparazzi",2009],["Lady Gaga","Bad Romance",2009],["Lady Gaga","Telephone",2010],["Lady Gaga","Alejandro",2010],["Lady Gaga","Born This Way",2011],["Lady Gaga","The Edge Of Glory",2011],["Lady Gaga","Applause",2013],["Rihanna","Pon de Replay",2005],["Rihanna","SOS",2006],["Rihanna","Umbrella",2007],["Rihanna","Don't Stop The Music",2007],["Rihanna","Shut Up And Drive",2007],["Rihanna","Take A Bow",2008],["Rihanna","Disturbia",2008],["Rihanna","Rude Boy",2010],["Rihanna","Only Girl (In The World)",2010],["Rihanna","What's My Name?",2010],["Rihanna","We Found Love",2011],["Rihanna","Diamonds",2012],["Glee Cast","Don't Stop Believin'",2009],["Glee Cast","Defying Gravity",2009],["Glee Cast","Somebody To Love",2009],["Glee Cast","Don't Rain On My Parade",2009],["Glee Cast","Teenage Dream",2010],["Glee Cast","Valerie",2010],["Glee Cast","Loser Like Me",2011],["Beyoncé","Crazy In Love",2003],["Beyoncé","Irreplaceable",2006],["Beyoncé","Single Ladies (Put a Ring on It)",2008],["Beyoncé","Halo",2008],["Britney Spears","Toxic",2003],["Britney Spears","Womanizer",2008],["Britney Spears","Circus",2008],["The Pussycat Dolls","Buttons",2006],["T-ARA","Bo Peep Bo Peep",2009],["T-ARA",["왜 이러니","Why Are You Being Like This"],2010],["T-ARA","Roly-Poly",2011],["T-ARA","Cry Cry",2011],["T-ARA","Lovey-Dovey",2012],["T-ARA","Day By Day",2012],["T-ARA","Sexy Love",2012],["BLACKPINK",["붐바야","BOOMBAYAH"],2016],["BLACKPINK",["휘파람","WHISTLE"],2016],["BLACKPINK",["뚜두뚜두","DDU-DU DDU-DU"],2018],["BLACKPINK","FOREVER YOUNG",2018]]},"billboard":{"songs":[["Faith Hill","Breathe",2000],["Destiny's Child","Say My Name",2000],["Lifehouse","Hanging By A Moment",2001],["Alicia Keys","Fallin'",2001],["Nickelback","How You Remind Me",2002],["Vanessa Carlton","A Thousand Miles",2002],["Nelly","Hot In Herre",2002],["Eminem","Lose Yourself",2002],["50 Cent","In Da Club",2003],["Outkast","Hey Ya!",2003],["Beyoncé","Crazy In Love",2003],["Usher","Yeah!",2004],["Maroon 5","This Love",2004],["Green Day","Boulevard of Broken Dreams",2004],["Mariah Carey","We Belong Together",2005],["Gwen Stefani","Hollaback Girl",2005],["Kelly Clarkson","Since U Been Gone",2004],["Daniel Powter","Bad Day",2005],["Shakira","Hips Don't Lie",2006],["Nelly Furtado","Promiscuous",2006],["Justin Timberlake","SexyBack",2006],["James Blunt","You're Beautiful",2005],["Beyoncé","Irreplaceable",2006],["Timbaland","Apologize",2007],["Fergie","Big Girls Don't Cry (Personal)",2007],["Rihanna","Umbrella",2007],["Flo Rida",["Low (feat. T-Pain)","Low"],2007],["Leona Lewis","Bleeding Love",2007],["Chris Brown","With You",2007],["Katy Perry","I Kissed A Girl",2008],["Black Eyed Peas","Boom Boom Pow",2009],["Black Eyed Peas","I Gotta Feeling",2009],["Lady Gaga","Poker Face",2008],["Taylor Swift","You Belong with Me",2009],["Kesha",["TiK ToK","Tik Tok"],2009],["Lady A","Need You Now",2009],["Train","Hey, Soul Sister",2009],["Katy Perry","California Gurls",2010],["Adele","Rolling in the Deep",2010],["Maroon 5","Moves Like Jagger",2011],["LMFAO","Party Rock Anthem",2011],["Bruno Mars","Grenade",2010],["Gotye","Somebody That I Used To Know",2011],["Carly Rae Jepsen","Call Me Maybe",2012],["fun.","We Are Young",2012],["Maroon 5","Payphone",2012],["PSY","Gangnam Style",2012],["Macklemore & Ryan Lewis","Thrift Shop",2012],["Robin Thicke","Blurred Lines",2013],["Imagine Dragons","Radioactive",2012]]},"forever-mix":{"songs":"*","size":60}}};
   const API = 'https://api.spotify.com/v1';
   const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify';
   const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -559,73 +559,74 @@ html,body{overscroll-behavior:none}
 }
 
   
-/* Songs are chosen by release year (themes.json → era): mostly 2007–2010, the rest from 2000–2013.
-   Each artist is looked up through Spotify search once and remembered. A theme's short checked list is only used when search gives too little. */
-const JUNK = /(\(|\[| - )\s*(live|remix|instrumental|inst\.?|karaoke|demo|commentary|a cappella|acapella)\b|\b(remix|instrumental|karaoke)\b|japanese|jp ver|日本語/i;
-const squash = (s) => String(s || '').toLowerCase().replace(/[^0-9a-zÀ-￿]+/g, '');
-const baseName = (n) => squash(String(n).replace(/\s*(\(|\[| - ).*$/, '')) || squash(n);
+/* Each theme is a hand-picked list of hits (themes.json: artist, title or title spellings, year). A song is looked up on Spotify by its
+   title the first time it is needed and remembered for two months, so the same well-known recording plays every time. */
+const JUNK = /(\(|\[| - )\s*(live|remix|instrumental|inst\.?|karaoke|demo|commentary|a cappella|acapella|sped up|slowed|8d)\b|\b(remix|instrumental|karaoke|sped up)\b|japanese|jp ver|日本語/i;
+const squash = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[^0-9a-zÀ-ɏㄱ-힝]+/g, '');
+const bare = (s) => squash(String(s).replace(/\s*(\(|\[| - ).*$/, '')) || squash(s);
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const COVER = /karaoke|tribute|cover|in the style|made famous|lullab|piano|orchestra|string quartet|8-bit|backing track|workout|chill ?out|party hits|hit crew/i;
+/* when the artist's name comes back in another script, the original is the artist most of the results share */
+const mostCommonArtist = (items) => { const n = {}; for (const x of items) { const k = (x.artists && x.artists[0] && (x.artists[0].id || x.artists[0].name)) || ''; n[k] = (n[k] || 0) + 1; }
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; return items.find(x => ((x.artists && x.artists[0] && (x.artists[0].id || x.artists[0].name)) || '') === top) || null; };
+const songTitles = (s) => Array.isArray(s[1]) ? s[1] : [s[1]];
+const songKey = (s) => squash(s[0]) + '|' + squash(songTitles(s)[0]);
 
-async function searchPage(q, offset) {
-  const p = '/search?type=track&q=' + encodeURIComponent(q) + '&offset=' + offset + '&limit=';
-  let r;
-  try { r = await api('GET', p + 10); }
-  catch (e) { if (!/오류 400/.test(e.message)) throw e; r = await api('GET', p + 5); }
-  return ((r && r.tracks && r.tracks.items) || []).filter(Boolean);
-}
-/* one artist's songs released between two years, best matches first */
-async function artistTracks(a, from, to, pages) {
-  const lib = settings.lib && settings.lib.v === LIB.v ? settings.lib : (settings.lib = { v: LIB.v, a: {} });
-  const key = (a.id || a.n) + '|' + from + '-' + to, hit = lib.a[key];
-  if (hit && Date.now() - hit.t < (hit.x.length ? 30 : 1) * 864e5) return hit.x;
-  const mine = (ar) => (a.id ? ar.id === a.id : ar.name === a.n);
-  const out = [], seen = new Set();
-  for (const name of [a.n].concat(a.q || [])) {
-    for (let p = 0; p < pages; p++) {
-      const items = await searchPage('artist:"' + name + '" year:' + from + '-' + to, p * 10);
-      for (const x of items) {
-        if (!x.uri || !x.name || !(x.artists || []).some(mine) || JUNK.test(x.name)) continue;
-        const y = Number(String((x.album && x.album.release_date) || '').slice(0, 4)) || 0;
-        if (y < from || y > to) continue;
-        const b = baseName(x.name);
-        if (seen.has(b)) continue; seen.add(b);
-        out.push({ u: x.uri, n: x.name, y, a: a.n, b });
-      }
-      if (items.length < 5) break;
+async function findTracks(q) {
+  const p = '/search?type=track&market=from_token&q=' + encodeURIComponent(q) + '&limit=';
+  for (let tries = 0; ; tries++) {
+    try {
+      let r; try { r = await api('GET', p + 10); } catch (e) { if (!/오류 400/.test(e.message)) throw e; r = await api('GET', p + 5); }
+      return ((r && r.tracks && r.tracks.items) || []).filter(Boolean);
+    } catch (e) {                                          // a short "slow down" from Spotify: wait it out once
+      const wait = retryAt - Date.now();
+      if (tries || !/제한/.test(e.message) || wait > 9000) throw e;
+      await sleep(Math.max(300, wait + 300)); retryAt = 0;
     }
-    if (out.length) break;                                 // other spellings only when the first found nothing
   }
-  lib.a[key] = { t: Date.now(), x: out }; saveSettings();
-  return out;
+}
+async function resolveSong(s) {
+  const C = settings.songs && settings.songs.v === LIB.v ? settings.songs : (settings.songs = { v: LIB.v, m: {} });
+  const key = songKey(s), hit = C.m[key], y = s[2];
+  if (hit && Date.now() - hit.t < (hit.u ? 60 : 2) * 864e5) return hit.u ? { u: hit.u, n: hit.n, y, a: s[0] } : null;
+  const A = squash(s[0]);
+  const byArtist = (x) => (x.artists || []).some(ar => { const n = squash(ar.name); return n === A || (n.length > 1 && (n.includes(A) || A.includes(n))); });
+  let best = null;
+  for (const t of songTitles(s)) {
+    const T = bare(t);
+    const sameTitle = (x) => { const n = bare(x.name); return n === T || n.startsWith(T) || (n.length > 2 && T.startsWith(n)); };
+    // 1) title + artist filters: Spotify has already matched the artist, so a matching title is enough (artist names can come back localised)
+    let items = (await findTracks('track:"' + t + '" artist:"' + s[0] + '"')).filter(x => x.uri && x.name && !JUNK.test(x.name) && sameTitle(x) && !(x.artists || []).some(ar => COVER.test(ar.name)));
+    best = items.find(byArtist) || mostCommonArtist(items) || null;
+    if (best) break;
+    // 2) plain words: only when the artist matches as well
+    items = (await findTracks(t + ' ' + s[0])).filter(x => x.uri && x.name && !JUNK.test(x.name) && sameTitle(x));
+    best = items.find(byArtist) || null;
+    if (best) break;
+  }
+  C.m[key] = best ? { t: Date.now(), u: best.uri, n: best.name } : { t: Date.now() }; saveSettings();
+  return best ? { u: best.uri, n: best.name, y, a: s[0] } : null;
 }
 async function themeTracks(id, fresh) {
   const t = LIB.themes[id]; if (!t) throw new Error('없는 테마예요.');
-  const from = LIB.era.from, to = LIB.era.to, c0 = LIB.era.core[0], c1 = LIB.era.core[1], now = new Date().getFullYear();
-  const jobs = [];
-  for (const a of t.artists) {
-    if (!a.late) { jobs.push([a, c0, c1, 1]); jobs.push([a, from, to, 2]); }
-    if (fresh) jobs.push([a, to + 1, now, 1]);
-  }
-  const got = jobs.map(() => []); let next = 0, note = '';
-  const worker = async () => { while (next < jobs.length) { const i = next++; try { got[i] = await artistTracks(...jobs[i]); } catch (e) { note = note || e.message; } } };
-  await Promise.all([worker(), worker(), worker()]);
-  const era = new Map(), late = new Map();
-  got.forEach((list, i) => { const m = jobs[i][1] > to ? late : era; for (const x of list) { const k = x.a + '|' + x.b; if (!m.has(k)) m.set(k, x); } });
-  const list = [...era.values()], have = new Set(list.map(x => x.u));
-  const pad = (ids) => { for (const s of ids || []) { const u = 'spotify:track:' + s; if (!have.has(u)) { have.add(u); list.push({ u, n: '', y: 0, a: '', b: s }); } } };
-  let fallback = '';
-  if (list.length < 12) { pad(t.ids); fallback = 'checked list'; }
-  if (list.length < 8) { pad(t.loose); fallback = 'unsorted list'; }
-  if (list.length === era.size) fallback = '';
+  if (settings.lib) delete settings.lib;                   // the old per-artist cache
+  let songs = t.songs;
+  if (songs === '*') { const seen = new Set(); songs = [];
+    for (const [k, o] of Object.entries(LIB.themes)) if (Array.isArray(o.songs)) for (const s of o.songs) { const q = songKey(s); if (!seen.has(q)) { seen.add(q); songs.push(s); } } }
+  const to = LIB.era.to, c0 = LIB.era.core[0], c1 = LIB.era.core[1];
+  let pool = songs.filter(s => fresh || s[2] <= to);
+  if (t.size) pool = shuffle(pool.slice()).slice(0, t.size);
+  const got = new Array(pool.length).fill(null); let next = 0, note = '';
+  const worker = async () => { while (next < pool.length) { const i = next++; try { got[i] = await resolveSong(pool[i]); } catch (e) { note = note || e.message; } } };
+  await Promise.all([worker(), worker()]);
+  const seen = new Set(), list = [];
+  for (const x of got) if (x && !seen.has(x.u)) { seen.add(x.u); list.push(x); }
+  const missing = pool.filter((s, i) => !got[i]).map(s => s[0] + ' — ' + songTitles(s)[0]);
   if (!list.length) throw new Error(note || '이 테마의 곡을 찾지 못했어요.');
   const isCore = (x) => x.y >= c0 && x.y <= c1;
-  const core = shuffle(list.filter(isCore)).slice(0, 60), near = shuffle(list.filter(x => !isCore(x)));
-  const room = fallback ? 90 : Math.max(Math.round(core.length * 1.5), 30);                      // the years around 2007–2010 fill in, without swamping them
-  const pick = core.concat(near.slice(0, Math.min(90 - core.length, room)));
-  const extra = fresh ? shuffle([...late.values()]).slice(0, Math.max(3, Math.round(pick.length * 0.2))) : [];
-  const queue = shuffle(pick.concat(extra));
+  const queue = shuffle(list);
   const first = queue.findIndex(isCore); if (first > 0) queue.unshift(queue.splice(first, 1)[0]);
-  return { queue, core: queue.filter(isCore).length, late: extra.length, note, fallback };
+  return { queue, core: queue.filter(isCore).length, late: queue.filter(x => x.y > to).length, note, fallback: '', missing };
 }
 
   /* a phone cannot start another app quietly: when Spotify is not awake we ask for it once, and carry on when the user comes back */
@@ -656,7 +657,7 @@ async function themeTracks(id, fresh) {
     if (err) throw err;
     settings.theme = id; saveSettings();
     setTimeout(() => { api('PUT', '/me/player/repeat?state=context&device_id=' + encodeURIComponent(dev)).catch(() => {}); }, 1200);
-    return { theme: id, count: uris.length, core: sel.core, late: sel.late, note: sel.note, fallback: sel.fallback };
+    return { theme: id, count: uris.length, core: sel.core, late: sel.late, note: sel.note, missing: sel.missing.length };
   }
   async function command(c) {
   const s = cached || {};
@@ -1361,7 +1362,7 @@ const Volume = (() => {
 
 const Player = (() => {
   const DEMO = [
-    ["I'm Just a Kid", "Simple Plan", 198], ["Sk8er Boi", "Avril Lavigne", 204], ["Forever Young", "BLACKPINK", 237], ["Fantastic Baby", "BIGBANG", 230],
+    ["Party in the U.S.A.", "Miley Cyrus", 202], ["Sk8er Boi", "Avril Lavigne", 204], ["Forever Young", "BLACKPINK", 237], ["Fantastic Baby", "BIGBANG", 230],
     ["Fireflies", "Owl City", 228], ["Call Me Maybe", "Carly Rae Jepsen", 193], ["I Am the Best", "2NE1", 208], ["Don't Stop Believin'", "Glee Cast", 230]
   ];
   const ART = [["#1455BA", "#E9A444", "star"], ["#b3243b", "#102136", "bolt"], ["#102136", "#ff6fa5", "heart"], ["#E9A444", "#102136", "check"],
@@ -1495,12 +1496,13 @@ const Player = (() => {
 /* ═════════ themes: each one is a mood, a caption and a set of songs the desktop app plays through Spotify ═════════ */
 const Themes = (() => {
   /* id, name, artists with songs from 2000–2013, colour, caption, artists who only appear when newer songs are mixed in */
-  const T = [["after-school", "AFTER SCHOOL", "Avril Lavigne · Simple Plan", "#36D9EF", "After School Skater Scene", ""],
-    ["street-culture", "STREET CULTURE", "BIGBANG · 2NE1 · G-DRAGON · Nicki Minaj", "#b3243b", "Street Culture Night", "iKON · B.I"],
-    ["endless-summer", "ENDLESS SUMMER", "Katy Perry · Taylor Swift · Carly Rae Jepsen · Owl City", "#E9A444", "Endless Summer Days", ""],
-    ["memory-lane", "MEMORY LANE", "Adele · 이하이 · Gotye · AKMU", "#7f8fb8", "Memory Lane", "WINNER"],
-    ["showtime", "SHOWTIME", "Glee Cast · Lady Gaga · Rihanna · T-ARA", "#ff6fa5", "Showtime", "BLACKPINK"],
-    ["forever-mix", "FOREVER MIX", "모든 테마 아티스트 · 2000–2013 랜덤", "linear-gradient(180deg,#36D9EF,#ff6fa5,#E9A444)", "Forever Mix", "iKON · B.I · WINNER · BLACKPINK"]];
+  const T = [["after-school", "AFTER SCHOOL", "Avril Lavigne · Miley Cyrus · Kelly Clarkson · Paramore", "#36D9EF", "After School Skater Scene", ""],
+    ["street-culture", "STREET CULTURE", "BIGBANG · 2NE1 · G-DRAGON · TAEYANG · CL · Nicki Minaj", "#b3243b", "Street Culture Night", "iKON · BOBBY · B.I"],
+    ["endless-summer", "ENDLESS SUMMER", "Katy Perry · Taylor Swift · Carly Rae Jepsen · Owl City · Bruno Mars", "#E9A444", "Endless Summer Days", ""],
+    ["memory-lane", "MEMORY LANE", "Adele · Westlife · Backstreet Boys · 이하이 · Gotye", "#7f8fb8", "Memory Lane", "AKMU · WINNER"],
+    ["showtime", "SHOWTIME", "Lady Gaga · Rihanna · Beyoncé · Glee Cast · T-ARA", "#ff6fa5", "Showtime", "BLACKPINK"],
+    ["billboard", "BILLBOARD", "2000–2013 빌보드 연말 차트 히트곡", "#f2c14e", "Billboard Hits 2000–2013", ""],
+    ["forever-mix", "FOREVER MIX", "모든 테마에서 60곡 랜덤", "linear-gradient(180deg,#36D9EF,#ff6fa5,#E9A444)", "Forever Mix", ""]];
   let busy = false;
   function paint() {
     $("#themes").innerHTML = T.map(([id, n, a, c, , late]) => `<button class="th-row${cfg.theme === id ? " on" : ""}${id === "forever-mix" ? " mix" : ""}" data-theme="${id}"><span class="sw" style="background:${c}"></span><div><div class="n">${n}</div><div class="a">${a}${cfg.fresh === "on" && late ? " · " + late : ""}</div></div><span class="tag">${cfg.theme === id ? "선택됨" : "▶ 재생"}</span></button>`).join("");
@@ -1513,7 +1515,7 @@ const Themes = (() => {
     if (!Player.state.connected) { if (!quiet) { toast("Settings에서 Spotify를 연결하면 테마 음악이 재생돼요"); WM.open("settings", true); } return false; }
     if (typeof HOST.theme !== "function") { toast("업데이트가 아직 적용되지 않았어요. 프로그램을 완전히 껐다가 다시 켜 주세요.", 6000); return false; }
     if (busy) return false; busy = true;
-    try { if (!quiet) toast(`${name} 준비 중…`, 32000); const r = await HOST.theme(cfg.theme, { fresh: cfg.fresh === "on" }); toast(`${name} · ${r.count}곡` + (r.core ? ` · 2007–10 ${r.core}곡` : "") + (r.note ? " · 검색 일부 실패" : ""), 5200); setTimeout(() => Player.poll(), 900); return true; }
+    try { if (!quiet) toast(`${name} 곡 찾는 중… (테마마다 처음 한 번만 오래 걸려요)`, 40000); const r = await HOST.theme(cfg.theme, { fresh: cfg.fresh === "on" }); toast(`${name} · ${r.count}곡` + (r.core ? ` · 2007–10 ${r.core}곡` : "") + (r.missing ? ` · ${r.missing}곡 못 찾음` : "") + (r.note ? " · 검색 일부 실패" : ""), 5200); setTimeout(() => Player.poll(), 900); return true; }
     catch (e) { toast(clean(e), 6000); return false; }
     finally { busy = false; }
   }
