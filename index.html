@@ -170,11 +170,12 @@ input.num{width:70px;height:32px;border:2px solid var(--edge);border-radius:6px;
 .pl.soon .nm{color:#9fb2cb}
 #hots{position:absolute;inset:0;pointer-events:none}
 #ui.hide-ui #hots{display:none}
-.hot{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);height:32px;padding:0 12px;white-space:nowrap;font-size:18px;color:#eaf6ff;cursor:pointer;
-  background:rgba(8,22,48,.86);border:2px solid #b4f4fb;border-radius:8px;box-shadow:0 0 0 2px rgba(6,16,36,.7),3px 3px 0 rgba(0,0,0,.35);animation:hotbob 1.4s steps(2) infinite}
-.hot:hover{background:linear-gradient(180deg,#63e6f7,#2bc6e3);color:#06203a;font-weight:700}
-.hot.soon{border-style:dashed;border-color:#7f97b8;color:#b9c8dc}
-@keyframes hotbob{50%{margin-top:-2px}}
+.hot{position:absolute;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;margin:0}
+.hot .tag{position:absolute;height:32px;line-height:28px;padding:0 12px;white-space:nowrap;font-size:18px;color:#eaf6ff;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:rgba(8,22,48,.9);border:2px solid #b4f4fb;border-radius:8px;box-shadow:0 0 0 2px rgba(6,16,36,.7),3px 3px 0 rgba(0,0,0,.35)}
+.hot.soon .tag{border-style:dashed;border-color:#7f97b8;color:#c9d6e6}
+.hot.show .tag{opacity:1;pointer-events:auto}
+@media (hover:hover){.hot:hover .tag{opacity:1}}
 
 /* mini */
 #w-mini{width:366px}
@@ -314,7 +315,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.6.1 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.6.2 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -946,7 +947,7 @@ function segBind(sel, key, cb) {
 const PLACES = {
   school: {
     ko: "학교", caption: "After School Skater Scene", phases: ["morning", "day", "sunset", "night"], theme: "after-school",
-    links: [{ to: "records", x: 255, y: 300 }, { to: "busstop", x: 948, y: 330 }],              // where you can walk to from here (scene pixels)
+    links: [{ to: "records", zone: [160, 208, 202, 164] }, { to: "busstop", zone: [900, 205, 60, 235], arrow: " ▶" }],   // parts of the picture you can click to walk there: [x, y, w, h] in scene pixels
     flag: { x: 563, y: 85, w: 36, h: 48 },
     leaves: [{ x: 10, y: 40, w: 560, h: 180, n: 9 }, { x: 395, y: 250, w: 80, h: 30, n: 2 }, { x: 695, y: 262, w: 50, h: 24, n: 1 }],
     notes: { x: 338, y: 316 }, bubble: { x: 394, y: 278 },
@@ -955,7 +956,7 @@ const PLACES = {
   },
   home: {
     ko: "집", caption: "My Room · Koreatown", phases: ["morning", "day", "sunset", "night"], theme: "forever-mix",
-    links: [{ to: "busstop", x: 12, y: 330, bus: true }],
+    links: [{ to: "busstop", zone: [398, 94, 236, 197], label: "버스 타러 나가기" }],            // the window
     notes: { x: 690, y: 262 },
     sky: { x: 396, y: 92, w: 240, h: 70 },
     lights: { y0: 0, y1: 72 },                                   // the string of bulbs along the top of the walls
@@ -1524,24 +1525,35 @@ const World = (() => {
   paint();
   return { paint, show: paint };
 })();
-/* signposts in the scene itself: click one to walk (or ride) there. They stick to their spot in the picture, or to the screen edge when that spot is out of view */
+/* the scene itself is clickable: the record shop, the gate, the window… Nothing is drawn over the picture until the pointer is on one of them
+   (a name tag appears, click to go). On a phone: tap the spot once to see its tag, tap again to go; tapping empty scenery shows every tag for a moment. */
 window.Hots = (() => {
-  const box = $("#hots"), cv = $("#scene");
+  const box = $("#hots"), cv = $("#scene"); let timer = 0, last = 0;
+  const links = () => PLACES[Scene.place].links || [];
+  const touch = () => window.FY_TOUCH != null ? window.FY_TOUCH : matchMedia("(hover: none)").matches;
   function paint() {
-    const L = PLACES[Scene.place].links || [];
-    box.innerHTML = L.map((l, i) => { const P = PLACES[l.to], name = (l.bus ? "버스 · " : "") + P.ko;
-      return `<button class="hot${P.soon ? " soon" : ""}" data-go="${l.to}" data-i="${i}" title="${P.soon ? "공사 중" : P.ko + "(으)로 가기"}">${l.x < 100 ? "◀ " + name : l.x > 860 ? name + " ▶" : "▼ " + name}</button>`; }).join("");
+    box.innerHTML = links().map((l, i) => { const P = PLACES[l.to];
+      return `<button class="hot${P.soon ? " soon" : ""}" data-go="${l.to}" data-i="${i}" aria-label="${P.ko}(으)로 가기"><span class="tag">${l.label || P.ko}${P.soon ? " · 공사 중" : ""}${l.arrow || ""}</span></button>`; }).join("");
     place();
   }
   function place() {
-    const L = PLACES[Scene.place].links || [], k = cv.offsetWidth / 960; if (!k) return;
-    for (const b of box.children) { const l = L[+b.dataset.i], w = b.offsetWidth / 2 + 8;
-      b.style.left = clamp(cv.offsetLeft + l.x * k, w, deskW - w) + "px"; b.style.top = clamp(cv.offsetTop + l.y * k, 48, deskH - 84) + "px"; }
+    const L = links(), k = cv.offsetWidth / 960; if (!k) return;
+    for (const b of box.children) { const [x, y, w, h] = L[+b.dataset.i].zone, t = b.firstElementChild, bx = cv.offsetLeft + x * k, by = cv.offsetTop + y * k;
+      b.style.left = bx + "px"; b.style.top = by + "px"; b.style.width = w * k + "px"; b.style.height = h * k + "px";
+      const tw = t.offsetWidth;                                         // the tag stays on screen even when its spot is partly (or wholly) out of view
+      t.style.left = clamp(bx + (w * k - tw) / 2, 8, deskW - tw - 8) - bx + "px"; t.style.top = clamp(by + 10, 8, deskH - 90) - by + "px"; }
   }
-  box.addEventListener("click", e => { const b = e.target.closest(".hot"); if (b) travel(b.dataset.go); });
+  function hide() { clearTimeout(timer); for (const b of box.children) b.classList.remove("show"); }
+  function hint() { hide(); for (const b of box.children) b.classList.add("show"); timer = setTimeout(hide, 2600); }
+  function tap(b) {
+    const now = performance.now(); if (now - last < 350) return; last = now;
+    if (!touch() || b.classList.contains("show")) { hide(); travel(b.dataset.go); return; }
+    hide(); b.classList.add("show"); timer = setTimeout(hide, 3000);
+  }
+  box.addEventListener("click", e => { const b = e.target.closest(".hot"); if (b) tap(b); });
   const set0 = Scene.setPlace; Scene.setPlace = (p) => { const ok = set0(p); if (ok) { paint(); World.show(p); } return ok; };
   paint();
-  return { paint, place };
+  return { paint, place, tap, hint };
 })();
 
 /* ═════════ diary ═════════ */
@@ -1642,16 +1654,21 @@ if (MINI) {
   WM.open = (id, v = true) => { if (v && EXTRA.includes(id)) for (const o of EXTRA) if (o !== id && WM.isOpen(o)) open0(o, false); open0(id, v); };
   document.addEventListener("click", e => { if (e.target.closest("#w-side .mi")) setTimeout(() => { if (WM.isOpen("side")) open0("side", false); }, 0); });
 
-  /* drag the empty part of the screen sideways to look around the scene */
+  /* drag the empty part of the screen sideways to look around the scene (the clickable spots of the scene count as empty: a drag over them pans, a tap picks them) */
   const cv = $("#scene"); let pan = null;
-  ui.addEventListener("pointerdown", e => { if (e.target !== ui) return; pan = { x: e.clientX, left: parseFloat(cv.style.left) || 0, pid: e.pointerId }; ui.setPointerCapture(e.pointerId); });
+  ui.addEventListener("pointerdown", e => { const hot = e.target.closest ? e.target.closest(".hot") : null; if (e.target !== ui && !hot) return; pan = { x: e.clientX, y: e.clientY, left: parseFloat(cv.style.left) || 0, pid: e.pointerId, hot, moved: 0 }; ui.setPointerCapture(e.pointerId); });
   ui.addEventListener("pointermove", e => {
     if (!pan || e.pointerId !== pan.pid) return;
+    pan.moved = Math.max(pan.moved, Math.abs(e.clientX - pan.x), Math.abs(e.clientY - pan.y));
     const min = deskW - cv.offsetWidth; if (min >= 0) return;
     const left = clamp(pan.left + (e.clientX - pan.x) / S, min, 0);
     cv.style.left = left + "px"; window.FY_PAN = left / min; if (window.Hots) window.Hots.place();
   });
-  const end = e => { if (pan && e.pointerId === pan.pid) { pan = null; window.FY_SAVE_PAN(window.FY_PAN); } };
+  const end = e => {
+    if (!pan || e.pointerId !== pan.pid) return;
+    const p = pan; pan = null; window.FY_SAVE_PAN(window.FY_PAN);
+    if (e.type === "pointerup" && p.moved < 8 && window.Hots) { if (p.hot) window.Hots.tap(p.hot); else window.Hots.hint(); }    // a tap, not a drag
+  };
   ui.addEventListener("pointerup", end); ui.addEventListener("pointercancel", end);
 
   /* hiding the windows lets the scene take the whole screen */
