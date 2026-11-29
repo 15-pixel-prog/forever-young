@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.4.6 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.4.7 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1133,9 +1133,8 @@ const Scene = (() => {
     for (const r of A.regions) {
       const st = animT[r.id] || (animT[r.id] = { f: 0, wait: r.rest ? 30 + Math.random() * 90 : 0 });
       if (live) {
-        const go = r.loop || r.music || st.wait <= 0;                     // loop/music: always; otherwise now and then
-        const rate = r.music && !playing ? 0.6 : 1;                         // he keeps time to his own headphones; livelier when your music is on
-        if (st.f > 0 || go) { st.f += rate / (r.hold || 1); if (st.f >= r.n) { st.f = 0; if (r.rest) st.wait = r.rest[0] + Math.random() * (r.rest[1] - r.rest[0]); } }
+        const go = r.loop || (r.music ? playing : st.wait <= 0);          // loop: always; music: only while a song plays; otherwise now and then
+        if (st.f > 0 || go) { st.f += 1 / (r.hold || 1); if (st.f >= r.n) { st.f = 0; if (r.rest) st.wait = r.rest[0] + Math.random() * (r.rest[1] - r.rest[0]); } }
         else if (r.rest) st.wait--;
       }
       const f = Math.floor(st.f); if (!f) continue;                       // frame 0 is the plate itself
