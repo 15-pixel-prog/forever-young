@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.5.1 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.5.2 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -530,6 +530,7 @@ html,body{overscroll-behavior:none}
   if (!r.ok) {
     const why = j && j.error && j.error.message;
     if (r.status === 404) throw new Error('재생할 기기를 찾지 못했어요. Spotify 앱을 열어 둔 채로 다시 눌러 주세요.');
+    if (r.status === 403 && /scope/i.test(why || '')) throw new Error('이 기능에 필요한 Spotify 권한이 없어요. Settings에서 연결 해제 후 다시 연결해 주세요.');
     if (r.status === 403) throw new Error('Spotify가 거부했어요. Premium 계정인지, 앱 설정에 내 계정이 등록됐는지 확인해 주세요.' + (why ? ` (${why})` : ''));
     throw new Error(`Spotify 오류 ${r.status}` + (why ? `: ${why}` : ''));
   }
@@ -573,7 +574,7 @@ const songTitles = (s) => Array.isArray(s[1]) ? s[1] : [s[1]];
 const songKey = (s) => squash(s[0]) + '|' + squash(songTitles(s)[0]);
 
 async function findTracks(q) {
-  const p = '/search?type=track&market=from_token&q=' + encodeURIComponent(q) + '&limit=';
+  const p = '/search?type=track&q=' + encodeURIComponent(q) + '&limit=';
   for (let tries = 0; ; tries++) {
     try {
       let r; try { r = await api('GET', p + 10); } catch (e) { if (!/오류 400/.test(e.message)) throw e; r = await api('GET', p + 5); }
