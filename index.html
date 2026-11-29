@@ -145,8 +145,18 @@ input.num{width:70px;height:32px;border:2px solid var(--edge);border-radius:6px;
 .sbtn.on{background:linear-gradient(180deg,#63e6f7,#2bc6e3);color:#06203a;font-weight:700;border-color:#b4f4fb}
 
 /* world */
-#w-world{width:436px}
-#w-world .body{padding:12px 8px 14px;display:flex;align-items:center;gap:6px}
+#w-world{width:748px}
+#w-world .body{padding:10px 12px 6px}
+.map{position:relative;box-sizing:content-box;width:720px;height:483px;background:#13294b url(assets/scenes/town_map.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;border:2px solid var(--edge2);border-radius:4px;overflow:hidden}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.pin i{font-style:normal;height:30px;line-height:26px;padding:0 10px;font-size:18px;color:#eaf6ff;white-space:nowrap;background:rgba(8,22,48,.9);border:2px solid #b4f4fb;border-radius:7px;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+.pin u{width:0;height:0;border:7px solid transparent;border-top-color:#b4f4fb;margin-top:-1px}
+.pin.on{z-index:2}
+.pin.on i,.pin:hover i{background:linear-gradient(180deg,#63e6f7,#2bc6e3);color:#06203a;font-weight:700}
+.pin.soon i{border-style:dashed;border-color:#9fb2cb;color:#c9d6e6}
+.pin.soon u{border-top-color:#9fb2cb}
+.pin.soon:hover i{background:rgba(8,22,48,.95);color:#fff;font-weight:400}
+.mapbar{height:32px;display:flex;align-items:center;padding:0 2px;font-size:17px;color:#b9c8dc}
 .arr{width:26px;height:60px;display:grid;place-items:center;color:#eaf2ff;flex:none}
 .arr svg{width:30px;height:30px}
 .places{display:flex;gap:10px;flex:1;overflow:hidden}
@@ -283,6 +293,10 @@ html,body{overscroll-behavior:none}
 #clock .temp{font-size:22px;margin-left:2px}
 #clock .temp img{width:34px;height:34px}
 #w-settings .body{max-height:560px}
+#w-world{width:444px}
+#w-world .body{padding:8px 8px 4px}
+.map{width:424px;height:284px;image-rendering:auto}
+.pin i{font-size:17px;height:28px;line-height:24px;padding:0 7px}
 #caption{display:block!important;left:auto!important;right:8px;top:104px!important;font-size:21px}
 #caption .c2{font-size:18px;margin-left:40px}
 #caption .ul{width:150px}
@@ -300,7 +314,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.6.0 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.6.1 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -384,13 +398,12 @@ html,body{overscroll-behavior:none}
       <!-- world -->
       <section class="win" id="w-world" data-win="world">
         <div class="tb" data-drag>
-          <div class="t">World <svg class="ic ht" data-ic="heart"></svg></div>
+          <div class="t">World Map <svg class="ic ht" data-ic="heart"></svg></div>
           <button class="tbtn" data-close aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
         </div>
         <div class="body">
-          <button class="arr" id="pl-prev" aria-label="이전"><svg class="ic" data-ic="chevron-left"></svg></button>
-          <div class="places" id="places"></div>
-          <button class="arr" id="pl-next" aria-label="다음"><svg class="ic" data-ic="chevron-right"></svg></button>
+          <div class="map" id="map"></div>
+          <div class="mapbar" id="mapbar"></div>
         </div>
       </section>
 
@@ -828,6 +841,7 @@ const WM = (() => {
   let st = Object.assign({}, JSON.parse(JSON.stringify(DEF)));
   const saved = store.get("layout", null);
   if (saved) for (const k in DEF) if (saved[k]) Object.assign(st[k], saved[k]);
+  if (store.get("mapV", 0) < 1) { st.world = JSON.parse(JSON.stringify(DEF.world)); store.set("mapV", 1); }   // World used to be a small strip that was always open
   let z = 10;
   const el = id => $(`[data-win="${id}"]`);
   const save = () => store.set("layout", st);
@@ -1493,20 +1507,22 @@ function travel(p) {
   if (!Scene.setPlace(p)) return false;
   placeMusic(); return true;
 }
-/* ═════════ world ═════════ */
+/* ═════════ world map ═════════ */
 const World = (() => {
-  const order = ["school", "records", "busstop", "skate", "home", "beach"], box = $("#places"); let off = 0;
+  const PINS = { records: [12.2, 51.2], school: [25.6, 29.8], skate: [54.7, 33.8], busstop: [62.5, 52.1], home: [57.6, 14.5], beach: [68.4, 81.5] };   // % of the map picture
+  const box = $("#map"), bar = $("#mapbar");
+  const label = p => `${PLACES[p].ko} · ♪ ${(PLACES[p].theme || "").replace(/-/g, " ").toUpperCase()}${PLACES[p].soon ? " · 공사 중" : ""}`;
+  const here = () => { bar.textContent = "지금 있는 곳 · " + label(Scene.place); };
   function paint() {
-    box.innerHTML = "";
-    order.slice(off, off + 3).forEach(p => { const P = PLACES[p], b = document.createElement("button");
-      b.className = "pl" + (P.soon ? " soon" : "") + (Scene.place === p ? " on" : ""); b.dataset.place = p;
-      b.innerHTML = `<div class="th"${P.soon ? "" : ` style="background-image:url('${Scene.thumb(p)}')"`}></div><div class="nm">${P.ko}</div>`; box.appendChild(b); });
+    box.innerHTML = Object.keys(PINS).map(p => { const P = PLACES[p], on = Scene.place === p;
+      return `<button class="pin${P.soon ? " soon" : ""}${on ? " on" : ""}" data-place="${p}" style="left:${PINS[p][0]}%;top:${PINS[p][1]}%"><i>${on ? "★ " : ""}${P.ko}</i><u></u></button>`; }).join("");
+    here();
   }
-  box.addEventListener("click", e => { const b = e.target.closest(".pl"); if (b) travel(b.dataset.place); });
-  $("#pl-prev").addEventListener("click", () => { off = Math.max(0, off - 1); paint(); });
-  $("#pl-next").addEventListener("click", () => { off = Math.min(order.length - 3, off + 1); paint(); });
+  box.addEventListener("click", e => { const b = e.target.closest(".pin"); if (!b) return; const p = b.dataset.place; if (p !== Scene.place && travel(p)) WM.open("world", false); });
+  box.addEventListener("pointerover", e => { const b = e.target.closest(".pin"); if (b) bar.textContent = label(b.dataset.place); else here(); });
+  box.addEventListener("pointerleave", here);
   paint();
-  return { paint, show(p) { const i = order.indexOf(p); if (i >= 0 && (i < off || i > off + 2)) off = Math.min(order.length - 3, Math.max(0, i - 1)); paint(); } };
+  return { paint, show: paint };
 })();
 /* signposts in the scene itself: click one to walk (or ride) there. They stick to their spot in the picture, or to the screen edge when that spot is out of view */
 window.Hots = (() => {
