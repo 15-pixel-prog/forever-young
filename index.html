@@ -293,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.3.6 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.4.0 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -491,8 +491,11 @@ html,body{overscroll-behavior:none}
   const saveTokens = () => ls.set('tokens', tokens);
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const say = (m, ms) => { try { toast(m, ms); } catch {} };
-  const pan = ls.get('pan', null); window.FY_PAN = typeof pan === 'number' ? pan : 0.39;
-  window.FY_SAVE_PAN = (v) => ls.set('pan', v);
+  /* how far the scene is slid sideways, kept per place (the room's boy sits far right, the school's crowd mid-left) */
+  const pans = ls.get('pans', {}), PAN0 = { school: 0.39, home: 0.97 };
+  window.FY_PAN_FOR = (place) => (window.FY_PAN = typeof pans[place] === 'number' ? pans[place] : (PAN0[place] ?? 0.5));
+  window.FY_PAN_FOR('school');
+  window.FY_SAVE_PAN = (v) => { try { pans[Scene.place] = v; ls.set('pans', pans); } catch {} };
 
   async function tokenRequest(params) {
     const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params), signal: AbortSignal.timeout(15000) });
@@ -925,13 +928,23 @@ const PLACES = {
     sky: { x: 470, y: 0, w: 490, h: 190 }, flood: { x: 807, y: 219 },
     occ: true, walk: { x0: 364, x1: 1000, y: 374 }, skate: { y: 460, trickL: 792, trickR: 640 }
   },
-  home: { ko: "집", soon: true }, stage: { ko: "공연장", soon: true }, records: { ko: "레코드숍", soon: true }, skate: { ko: "스케이트파크", soon: true }
+  home: {
+    ko: "집", caption: "My Room · Koreatown", phases: ["morning", "day", "sunset", "night"],
+    notes: { x: 690, y: 262 },
+    sky: { x: 396, y: 92, w: 240, h: 70 },
+    lights: { y0: 0, y1: 72 },                                   // the string of bulbs along the top of the walls
+    screen: { x: 219, y: 248, w: 39, h: 34, ground: 282 },        // the little skate game on the CRT
+    lava: { x: 296, y: 236, w: 26, h: 56 },
+    neon: { x: 588, y: 187, w: 43, h: 21 },
+    anim: "home"                                                 // looping cut-outs: boy, cat, gecko (assets/sprites/home_anim_<phase>.png)
+  },
+  stage: { ko: "공연장", soon: true }, records: { ko: "레코드숍", soon: true }, skate: { ko: "스케이트파크", soon: true }
 };
 function phaseOf(d = new Date()) {
   const h = d.getHours() + d.getMinutes() / 60;
   return h >= 5 && h < 10 ? "morning" : h >= 10 && h < 16.5 ? "day" : h >= 16.5 && h < 19.5 ? "sunset" : "night";
 }
-const SPR = {"walker1":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker1b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"skater":{"w":144,"h":173,"n":43,"ax":72,"ay":170,"seq":{"push":[0,1,2,3,4,5,6,7,8,9,10,11,12],"roll":[13,14,15],"trick":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],"idle":[40,41,42]}}};
+const SPR = {"walker1":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker1b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker2b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"walker3b":{"w":80,"h":94,"n":8,"ax":40,"ay":89,"face":1},"skater":{"w":144,"h":173,"n":43,"ax":72,"ay":170,"seq":{"push":[0,1,2,3,4,5,6,7,8,9,10,11,12],"roll":[13,14,15],"trick":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],"idle":[40,41,42]}},"anims":{"home":{"n":61,"step":1,"phases":["morning","day","sunset","night"],"regions":[{"id":"boy","x":688,"y":244,"w":264,"h":118,"row":0,"cols":8,"music":true,"rest":null},{"id":"cat","x":515,"y":258,"w":100,"h":64,"row":944,"cols":8,"music":false,"rest":[90,260]},{"id":"gecko","x":50,"y":405,"w":75,"h":57,"row":1456,"cols":8,"music":false,"rest":[120,360]}],"shift":{"morning":[1,0],"day":[1,0],"sunset":[0,0],"night":[1,0]}}}};
 const Scene = (() => {
   const NW = 960, NH = 540;
   const cv = $("#scene"), ctx = cv.getContext("2d");
@@ -1035,11 +1048,91 @@ const Scene = (() => {
     prev = cur; cur = im; fade = prev ? 0 : 1; phaseName = ph;
     P.phases.forEach(p => load(place, p));      // warm the cache so later fades are instant
     if (P.occ && !occMask) { occMask = new Image(); occMask.src = `assets/scenes/${place}_occ.png`; }
-    if (P.walk) Object.keys(SPR).forEach(sheet);
+    if (P.walk) Object.keys(SPR).filter(k => SPR[k].w).forEach(sheet);
+    if (P.anim) animSheets(P.anim);
     if (im.complete) scanStars();
     Clock.wx();
   }
+  /* ── home: what the plate itself tells us — bulb positions, the lava lamp and screen colours ── */
+  let bulbs = [], lavaC = null, screenC = null;
+  function scanHome() {
+    bulbs = []; lavaC = screenC = null; const P = PLACES[place];
+    if (!P.lights || !cur.complete || !cur.naturalWidth) return;
+    b.globalAlpha = 1; b.drawImage(cur, 0, 0);
+    const px = (x, y, w, h) => { try { return b.getImageData(x, y, w, h).data; } catch { return null; } };
+    const L = P.lights, d = px(0, L.y0, NW, L.y1 - L.y0); if (!d) return;
+    const W = NW, H = L.y1 - L.y0, seen = new Uint8Array(W * H);
+    const hot = i => { const r = d[i * 4], g = d[i * 4 + 1], bl = d[i * 4 + 2]; return r > 215 && g > 190 && bl > 120 && r + g > 2 * bl + 90; };
+    let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < W * H; i++) {
+      if (seen[i] || !hot(i)) continue;
+      const q = [i], pts = []; seen[i] = 1;
+      while (q.length) { const k = q.pop(); pts.push(k); const x = k % W, y = (k / W) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const nx = x + dx, ny = y + dy, n = ny * W + nx;
+          if (nx >= 0 && nx < W && ny >= 0 && ny < H && !seen[n] && hot(n)) { seen[n] = 1; q.push(n); } } }
+      if (pts.length > 1 && pts.length < 14) { const cx = pts.reduce((a, k) => a + k % W, 0) / pts.length;
+        bulbs.push({ pts: pts.map(k => [k % W, L.y0 + ((k / W) | 0)]), x: cx, p: rnd() * 6.28, s: 0.6 + rnd() * 1.2 }); }
+    }
+    const mode = (dd) => { const m = new Map(); for (let i = 0; i < dd.length; i += 4) { const k = (dd[i] << 16) | (dd[i + 1] << 8) | dd[i + 2]; m.set(k, (m.get(k) || 0) + 1); }
+      return [...m.entries()].sort((a, c) => c[1] - a[1]).map(e => e[0]); };
+    const hex = k => "#" + k.toString(16).padStart(6, "0"), lum = k => ((k >> 16) & 255) * .3 + ((k >> 8) & 255) * .59 + (k & 255) * .11;
+    if (P.lava) { const v = P.lava, dd = px(v.x + 8, v.y + 22, 10, 18); if (dd) { const c = mode(dd).slice(0, 6);
+      const warm = c.filter(k => ((k >> 16) & 255) > ((k & 255) + 40)); if (warm.length >= 2) { warm.sort((a, c2) => lum(a) - lum(c2)); lavaC = { base: hex(warm[0]), blob: hex(warm[warm.length - 1]) }; } } }
+    if (P.screen) { const v = P.screen, dd = px(v.x + 2, v.y + 2, v.w - 4, 8); if (dd) screenC = hex(mode(dd)[0]); }
+  }
+  /* ── home: looping cut-outs from a short clip of the room (boy taps his foot and nods while music plays; the cat and gecko stir now and then) ── */
+  const animS = {};
+  function animSheets(name) { const A = SPR.anims && SPR.anims[name]; if (!A) return; A.phases.forEach(ph => { const k = name + "_" + ph;
+    if (!animS[k]) { const im = new Image(); im.src = `assets/sprites/home_anim_${ph}.png`; animS[k] = im; } }); }
+  const animT = {};
+  function drawAnims(name, live) {
+    const A = SPR.anims && SPR.anims[name], im = A && animS[name + "_" + phaseName]; if (!A || !im || !im.complete || !im.naturalWidth) return;
+    for (const r of A.regions) {
+      const st = animT[r.id] || (animT[r.id] = { f: 0, wait: r.music ? 0 : 40 + Math.random() * 120 });
+      if (live) {
+        const go = r.music ? playing : (st.wait <= 0);
+        if (st.f > 0 || go) { st.f += A.step; if (st.f >= A.n) { st.f = 0; if (!r.music) st.wait = r.rest[0] + Math.random() * (r.rest[1] - r.rest[0]); } }
+        else if (!r.music) st.wait--;
+      }
+      const f = Math.floor(st.f); if (!f) continue;
+      b.drawImage(im, (f % r.cols) * r.w, r.row + Math.floor(f / r.cols) * r.h, r.w, r.h, r.x, r.y, r.w, r.h);
+    }
+  }
+  function drawHome(P, t, live) {
+    /* bulbs: each twinkles on its own; while music plays a slow wave runs along the string */
+    if (bulbs.length && phaseName !== "day") {
+      for (const u of bulbs) {
+        const v = playing ? Math.sin(t * 2.6 - u.x * 0.045) : Math.sin(t * u.s + u.p);
+        if (v < -0.55) { b.fillStyle = phaseName === "night" ? "rgba(70,40,20,.75)" : "rgba(90,70,60,.55)"; for (const [x, y] of u.pts) b.fillRect(x, y, 1, 1); }
+        else if (v > 0.8) { b.fillStyle = "#fffbe8"; for (const [x, y] of u.pts) b.fillRect(x, y, 1, 1); }
+      }
+    }
+    /* lava lamp: three warm blobs rising and sinking inside the glass */
+    if (P.lava && lavaC) { const v = P.lava, cx = v.x + v.w / 2;
+      b.save(); b.beginPath(); b.moveTo(cx - 1, v.y + 10); b.lineTo(cx + 1, v.y + 10); b.lineTo(v.x + v.w - 8, v.y + v.h - 13); b.lineTo(v.x + 8, v.y + v.h - 13); b.closePath(); b.clip();
+      for (let i = 0; i < 2; i++) { const y = v.y + 18 + (Math.sin(t * 0.28 + i * 2.6) * 0.5 + 0.5) * (v.h - 34), x = cx + Math.sin(t * 0.45 + i * 1.9) * 2, r = i ? 2 : 3;
+        b.fillStyle = lavaC.base; b.fillRect(Math.round(x - r), Math.round(y - r) + 1, r * 2 + 1, r * 2);
+        b.fillStyle = lavaC.blob; b.fillRect(Math.round(x - r) + 1, Math.round(y - r), r * 2 - 1, r * 2); b.fillRect(Math.round(x - r), Math.round(y - r) + 1, r * 2 + 1, r * 2 - 2); }
+      b.restore(); }
+    /* the CRT game: cones scroll in, the little skater hops them */
+    if (P.screen && screenC) { const v = P.screen, g = v.ground;
+      b.fillStyle = screenC; b.fillRect(v.x, v.y, v.w, g - v.y);
+      const span = v.w + 8, ofs = (t * 9) % span, sx = v.x + 11;
+      const cones = [v.x + v.w - ofs, v.x + v.w - ((ofs + span / 2) % span)];
+      let hop = 0; for (const c of cones) { const d = c - sx; if (d > -4 && d < 8) hop = Math.max(hop, Math.round(Math.sin((8 - d) / 12 * Math.PI) * 9)); }
+      for (const c of cones) { const x = Math.round(c); if (x < v.x || x > v.x + v.w - 3) continue;
+        b.fillStyle = "#f08a24"; b.fillRect(x + 1, g - 5, 1, 1); b.fillRect(x, g - 4, 3, 4); b.fillStyle = "#ffffff"; b.fillRect(x, g - 3, 3, 1); }
+      const y = g - 9 - hop, K = "#2a1d2e", Sk = "#f2c9a0", Sh = "#e0583a", J = "#1f3a7a", Bd = "#3b2a20";
+      b.fillStyle = K; b.fillRect(sx + 2, y, 2, 1); b.fillStyle = Sk; b.fillRect(sx + 2, y + 1, 2, 1);
+      b.fillStyle = Sh; b.fillRect(sx + 1, y + 2, 4, 2); b.fillStyle = J; b.fillRect(sx + 1, y + 4, 1, 2); b.fillRect(sx + 4, y + 4, 1, 2);
+      b.fillStyle = Bd; b.fillRect(sx - 1, y + 6, 8, 1); b.fillStyle = K; b.fillRect(sx, y + 7, 1, 1); b.fillRect(sx + 5, y + 7, 1, 1);
+    }
+    /* the OPEN sign across the street buzzes now and then */
+    if (P.neon && (phaseName === "night" || phaseName === "sunset")) { const k = frame % 97;
+      if (k === 3 || k === 5 || k === 6 || (frame % 331) < 4) { b.fillStyle = "rgba(14,16,40,.62)"; b.fillRect(P.neon.x, P.neon.y, P.neon.w, P.neon.h); } }
+  }
   function scanStars() {
+    scanHome();
     stars = []; const P = PLACES[place];
     if (!P.sky || !(phaseName === "night" || phaseName === "sunset") || !cur.complete || !cur.naturalWidth) return;
     b.globalAlpha = 1; b.drawImage(cur, 0, 0);
@@ -1086,6 +1179,9 @@ const Scene = (() => {
     /* floodlight sparkle */
     if (motion && P.flood && (phaseName === "night" || phaseName === "sunset") && (frame >> 2) % 9 === 0) { b.fillStyle = "#fffbe6"; const f = P.flood;
       b.fillRect(f.x - 11, f.y - 9, 1, 1); b.fillRect(f.x + 12, f.y - 7, 1, 1); b.fillRect(f.x + 13, f.y + 8, 1, 1); b.fillRect(f.x - 12, f.y + 7, 1, 1); }
+
+    if (P.lights && motion && !fading) drawHome(P, t, true);
+    if (P.anim && !fading) drawAnims(P.anim, motion);
 
     /* people: far walkers → the boys baked into the plate → the skater up front */
     if (P.walk) stepWalkers(P.walk, motion);
@@ -1142,7 +1238,7 @@ const Scene = (() => {
     if (cv.width !== NW * k) { cv.width = NW * k; cv.height = NH * k; }
     draw();
   }
-  function setPlace(p) { if (PLACES[p].soon) return false; place = p; cfg.place = p; store.set("cfg", cfg); leaves = []; notes = []; walkers = []; sync(); return true; }
+  function setPlace(p) { if (PLACES[p].soon) return false; place = p; cfg.place = p; store.set("cfg", cfg); leaves = []; notes = []; walkers = []; bulbs = []; sync(); return true; }
   let last = 0;
   function loop(ms) { requestAnimationFrame(loop); if (document.hidden || ms - last < 82) return; last = ms; if (frame % 120 === 0) sync(); draw(); }
   function start() { sync(); requestAnimationFrame(loop); setInterval(sync, 20000); }
@@ -1450,6 +1546,11 @@ if (MINI) {
 
   /* hiding the windows lets the scene take the whole screen */
   new MutationObserver(() => Scene.resize()).observe(ui, { attributes: true, attributeFilter: ["class"] });
+
+  /* each place remembers where it was slid to */
+  const setPlace0 = Scene.setPlace;
+  Scene.setPlace = (p) => { const ok = setPlace0(p); if (ok) { window.FY_PAN_FOR(p); Scene.resize(); } return ok; };
+  window.FY_PAN_FOR(Scene.place); Scene.resize();
 
   /* a way to wake Spotify by hand */
   const hint = $("#w-spotify .hint");
