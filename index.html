@@ -242,6 +242,19 @@ body.mm #w-mini .tb button{-webkit-app-region:no-drag}
 #tray{margin-left:auto;display:flex;align-items:center;gap:22px;padding:0 26px 0 22px;font-size:23px;
   background:linear-gradient(180deg,#3aa0f0 0,#1c86e0 10%,#1474cf 50%,#0f62b6 100%);border-left:2px solid #0d3f96;box-shadow:inset 2px 0 0 #6fc0ff}
 #tray svg{width:34px;height:34px}
+#vol-btn{display:grid;place-items:center;color:inherit;border-radius:4px}
+#vol-btn:hover,#vol-btn.on{background:rgba(255,255,255,.16)}
+#volpop{position:absolute;right:14px;bottom:62px;z-index:60;width:112px;padding:12px 10px 10px;background:#ece9d8;color:#1b1b1b;border:2px solid #0a246a;border-radius:6px 6px 2px 2px;box-shadow:3px 3px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:17px}
+#volpop .vt{font-size:16px;color:#333}
+#volpop .vtrack{position:relative;width:34px;height:170px;cursor:pointer;touch-action:none}
+#volpop .vtrack::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:4px;background:#808080;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #404040 inset}
+#volpop .vtrack i{position:absolute;left:15px;bottom:6px;width:4px;background:#1455BA}
+#volpop .vtrack b{position:absolute;left:5px;width:24px;height:12px;margin-bottom:-6px;background:#ece9d8;border:1px solid #003c74;border-radius:2px;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a0a0a0}
+#volpop .vnum{font-weight:700;font-size:18px;min-width:3ch;text-align:center}
+#volpop label{display:flex;align-items:center;gap:6px;font-size:16px;cursor:pointer}
+#volpop .vnote{font-size:13px;color:#555;text-align:center;line-height:1.25}
+#themes{max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#40597f transparent}
+.th-row.mix .n{background:linear-gradient(90deg,#36D9EF,#ff6fa5,#E9A444);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ───────── phone layout (added by tools/build_mobile.py; the desktop page does not carry this) ───────── */
 html,body{overscroll-behavior:none}
@@ -280,7 +293,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.3.4 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.3.5 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -454,7 +467,7 @@ html,body{overscroll-behavior:none}
     <button class="ql" data-menu="playlist" title="Playlist" style="color:#ffd76a"><svg class="ic" data-ic="folder"></svg></button>
     <button class="ql" data-menu="diary" title="Diary" style="color:#ff86b4"><svg class="ic" data-ic="heart-solid"></svg></button>
     <button id="task" data-menu="home"><svg class="ic" data-ic="heart-solid"></svg>FOREVER YOUNG</button>
-    <div id="tray"><svg class="ic" data-ic="volume-2"></svg><svg class="ic" data-ic="wifi"></svg><span id="tray-time">0:00 PM</span></div>
+    <div id="tray"><button id="vol-btn" aria-label="볼륨" title="볼륨"><svg class="ic" data-ic="volume-2"></svg></button><svg class="ic" data-ic="wifi"></svg><span id="tray-time">0:00 PM</span></div>
   </footer>
 </div>
 
@@ -464,7 +477,7 @@ html,body{overscroll-behavior:none}
    (Authorization Code + PKCE; nothing secret is stored in this page — the tokens stay in this phone's browser storage).
    The Spotify request, playback, song-picking and command code is copied in from app/desktop/main.cjs when this is built, so both versions share one set of rules. */
 (() => {
-  const LIB = {"v":3,"era":{"from":2000,"to":2013,"core":[2007,2010]},"themes":{"after-school":{"artists":[{"n":"Avril Lavigne","id":"0p4nmQO2msCgU4IF37Wi3j"},{"n":"Simple Plan","id":"2p4FqHnazRucYQHyDCdBrJ"}],"ids":["5xEM5hIgJ1jjgcEBfpkt2F","1jlG3KJ3gdYmhfuySFfpO1","00Mb3DuaIH1kjrwOku9CGU","2z4U9d5OAA4YLNXoCgioxo","54JKnDB3CzVu8wNAOM27BI","6sqNctd7MlJoKDOxPVCAvU","5XHf9PBxxHmJFuiDkGNIOA","5OuP08bgU2H7ZeDQQFQ6q8","0rqCCH30sxXPlMYoo2mk2A","4bia7OWZPoswlzXCqESYrR","471JGLzHPrgM4lS9mNOEIt","45hOioMDJktr86iKDHC8gr","0cZDC7uxNK8lqQ3GgyvCnD","4j3X4KX8rURekAVIFUhI23","6otiaV2fagE3s8IvP6WkwG","0I329vpTJRdSRjEcWaQsSL","1ZkuZUZf872L6l5XTCeuPz","10rChmECwPcvTTj4w07hq4","7sziTn5nHwrWf4K7gISaaU","518x7yFVDLkbOWNH0SOe9p","7mGk4gOciSMNc4W1S5W5dy","6rT0BKAbg4y35tukHcfk4N","3y2kWqVwRjwU49sbz5QGRD","6Ous3W4YQyJIXmDq4CyHya","2khCn0FtcHpiOPRchJxjfs","3gLhyrYm31eRAmr6DRMECX"],"loose":[]},"street-culture":{"artists":[{"n":"BIGBANG","id":"4Kxlr1PRlDKEB0ekOCyHgX","q":["빅뱅"]},{"n":"2NE1","id":"1l0mKo96Jh9HVYONcRl3Yp"},{"n":"G-DRAGON","id":"30b9WulBM8sFuBo17nNq9c","q":["지드래곤"]},{"n":"Nicki Minaj","id":"0hCNtLu0JehylgoiP8L4Gh"},{"n":"iKON","id":"5qRSs6mvI17zrkJpOHkCoM","late":true},{"n":"B.I","id":"0UntV1Bw2hk3fbRrm9eMP6","late":true}],"ids":["5UteR9bUlDg8I70brft1Vh","2EwOnaGCrPjbmyZlt76NN4","0duGEEnNcvRgkeoZVx6qFu","1ErdaM9N7EJ7trhXFnDECg","193m2rJhVvkjr9c8acLoxZ","6bdrK3DnKZWfAsvO21oj1q","63J1RStsmoVKXNTCHRNxii","0HfsCAv2Bh9bJNxjD8Sm7S","29yVLesUDgcKvnTdipu3rw","5BzfRtVjyC4wbISHdbCvWL"],"loose":["4i115Ijs5MbfNBYpNsM0Sq","6mTFH5acKqe2fpxuFmiDjr","0VWmUJ3V0HFHgDwnLh9eli","6M78En84cFYQxdYABC2fZO","4aIgmON0kGOFooTuiIh2KS","3TSLqZssCoCdDlMhCJ08XW","3miMeSGd7rzJEtuhQnzm0f","4pZi0VxU2C8zuxCYfEtFuL","7GLlnuHjYIKy3YR59ziaQe","2rR2h6ApCN1NG8fi4pq85G","3BqfHyw9cLm6POreivziWN","4zXViIlvKDAjvIG5Keff87","1TmvMsKakEUCtLgkGYEZp4","1HEPfv1KllCYnVC1VmcpgD","4EwNWRBWdZ6bgvxRHlZ8OO"]},"endless-summer":{"artists":[{"n":"Katy Perry"},{"n":"Taylor Swift"},{"n":"Carly Rae Jepsen"},{"n":"Owl City","id":"07QEuhtrNmmZ0zEcqE9SF6"}],"ids":["7sziTn5nHwrWf4K7gISaaU"],"loose":["67Zrgf1AUktvq39nMq0k5M"]},"memory-lane":{"artists":[{"n":"Adele","id":"4dpARuHxo51G3z768sgnrY"},{"n":"LEE HI","id":"7cVZApDoQZpS447nHTsNqu","q":["이하이"]},{"n":"Gotye","id":"2AsusXITU8P25dlRNhcAbG"},{"n":"AKMU","id":"6OwKE9Ez6ALxpTaKcT5ayv","q":["악동뮤지션"]},{"n":"WINNER","id":"5DuzBeOgFwViFcv00Q5PFb","late":true}],"ids":[],"loose":["4OSBTYWVwsQhGLF9NHvIbR","563SfWAHJs4FBZMkRN0IFN","6O5TrlFWTYvznd9fMC0VvU","3bNv3VuUOKgrf5hu3YcuRo","273QnyCvJB65rScHJ1nPZb","1Yk0cQdMLx5RzzFTYwmuld","0gplL1WMoJ6iYaPgMCL0gX","3di5hcvxxciiqwMH1jarhY","6DEMMeWXfmFAXgDUMMzeg6","1MMuD3VaVq7qqfvRgSrbRs","6MksZu2sx5jzoPszxbRZMw","0iQ7Nc2YhlyGHeUi4R8Gl6","4BSluGpjdLQihMmKgHXMxp","7LK8PsXpWP2okRiC5VnlLP","6G4z9WbxyEeWdEQTfShACT","0JL7DoEqAUcOntWmBuOSdh","4PvVKyqJ6pLVi5HKpAjTPc","6NGRPL3AYwMAYkJh4EsZEU"]},"showtime":{"artists":[{"n":"Glee Cast","id":"0SCbttzoZTnLFebDYmAWCm"},{"n":"Lady Gaga"},{"n":"Rihanna"},{"n":"T-ARA","id":"1R52cwGf75yTf7I3Q0Irf8","q":["티아라"]},{"n":"BLACKPINK","id":"41MozSoPIsD1dJM0CLPjZF","late":true}],"ids":["3w0kbTGhBX8cvlQ7y8nPFb","0GtFgR54C5c6JMR998K6NT","6rjnRocdCULjLF61x2NR5e","1REX2q4Fverp8zH7KuSeZC","1zugfOhn6BebboqGcpUlba","5iYUt3rsgrGFU0nugdhYwj","3iAvTn62s7rvE6hm6fFodt","5gKfjl3XR7Oqf07gkjwLQk","5eYAZko7TMVUh6e2GGrmJX","4hBW3h6FnQNh7NRmyxLLG7","2kXnOV5df9njPkGKOiYDfr","7qekEQyGFRim7qNhxzkaLo","4Mpl9b4soNq6nILUkDTZZv","45njh5MiKw2VLaQQcwf4vt","27av1iaKazXJhMUERbRmK4","6Mqw9xwYTPj4PwgeBmggNX","43RFxeGkMUI7yhgPx3pojZ","3QqBjk2zXGE9nKTTrZNhHT","4DPEyZWPhRilf27HM1pUYB","3Q6ny7MOETlpX1VE83CzZE"],"loose":[]}}};
+  const LIB = {"v":3,"era":{"from":2000,"to":2013,"core":[2007,2010]},"themes":{"after-school":{"artists":[{"n":"Avril Lavigne","id":"0p4nmQO2msCgU4IF37Wi3j"},{"n":"Simple Plan","id":"2p4FqHnazRucYQHyDCdBrJ"}],"ids":["5xEM5hIgJ1jjgcEBfpkt2F","1jlG3KJ3gdYmhfuySFfpO1","00Mb3DuaIH1kjrwOku9CGU","2z4U9d5OAA4YLNXoCgioxo","54JKnDB3CzVu8wNAOM27BI","6sqNctd7MlJoKDOxPVCAvU","5XHf9PBxxHmJFuiDkGNIOA","5OuP08bgU2H7ZeDQQFQ6q8","0rqCCH30sxXPlMYoo2mk2A","4bia7OWZPoswlzXCqESYrR","471JGLzHPrgM4lS9mNOEIt","45hOioMDJktr86iKDHC8gr","0cZDC7uxNK8lqQ3GgyvCnD","4j3X4KX8rURekAVIFUhI23","6otiaV2fagE3s8IvP6WkwG","0I329vpTJRdSRjEcWaQsSL","1ZkuZUZf872L6l5XTCeuPz","10rChmECwPcvTTj4w07hq4","7sziTn5nHwrWf4K7gISaaU","518x7yFVDLkbOWNH0SOe9p","7mGk4gOciSMNc4W1S5W5dy","6rT0BKAbg4y35tukHcfk4N","3y2kWqVwRjwU49sbz5QGRD","6Ous3W4YQyJIXmDq4CyHya","2khCn0FtcHpiOPRchJxjfs","3gLhyrYm31eRAmr6DRMECX"],"loose":[]},"street-culture":{"artists":[{"n":"BIGBANG","id":"4Kxlr1PRlDKEB0ekOCyHgX","q":["빅뱅"]},{"n":"2NE1","id":"1l0mKo96Jh9HVYONcRl3Yp"},{"n":"G-DRAGON","id":"30b9WulBM8sFuBo17nNq9c","q":["지드래곤"]},{"n":"Nicki Minaj","id":"0hCNtLu0JehylgoiP8L4Gh"},{"n":"iKON","id":"5qRSs6mvI17zrkJpOHkCoM","late":true},{"n":"B.I","id":"0UntV1Bw2hk3fbRrm9eMP6","late":true}],"ids":["5UteR9bUlDg8I70brft1Vh","2EwOnaGCrPjbmyZlt76NN4","0duGEEnNcvRgkeoZVx6qFu","1ErdaM9N7EJ7trhXFnDECg","193m2rJhVvkjr9c8acLoxZ","6bdrK3DnKZWfAsvO21oj1q","63J1RStsmoVKXNTCHRNxii","0HfsCAv2Bh9bJNxjD8Sm7S","29yVLesUDgcKvnTdipu3rw","5BzfRtVjyC4wbISHdbCvWL"],"loose":["4i115Ijs5MbfNBYpNsM0Sq","6mTFH5acKqe2fpxuFmiDjr","0VWmUJ3V0HFHgDwnLh9eli","6M78En84cFYQxdYABC2fZO","4aIgmON0kGOFooTuiIh2KS","3TSLqZssCoCdDlMhCJ08XW","3miMeSGd7rzJEtuhQnzm0f","4pZi0VxU2C8zuxCYfEtFuL","7GLlnuHjYIKy3YR59ziaQe","2rR2h6ApCN1NG8fi4pq85G","3BqfHyw9cLm6POreivziWN","4zXViIlvKDAjvIG5Keff87","1TmvMsKakEUCtLgkGYEZp4","1HEPfv1KllCYnVC1VmcpgD","4EwNWRBWdZ6bgvxRHlZ8OO"]},"endless-summer":{"artists":[{"n":"Katy Perry"},{"n":"Taylor Swift"},{"n":"Carly Rae Jepsen"},{"n":"Owl City","id":"07QEuhtrNmmZ0zEcqE9SF6"}],"ids":["7sziTn5nHwrWf4K7gISaaU"],"loose":["67Zrgf1AUktvq39nMq0k5M"]},"memory-lane":{"artists":[{"n":"Adele","id":"4dpARuHxo51G3z768sgnrY"},{"n":"LEE HI","id":"7cVZApDoQZpS447nHTsNqu","q":["이하이"]},{"n":"Gotye","id":"2AsusXITU8P25dlRNhcAbG"},{"n":"AKMU","id":"6OwKE9Ez6ALxpTaKcT5ayv","q":["악동뮤지션"]},{"n":"WINNER","id":"5DuzBeOgFwViFcv00Q5PFb","late":true}],"ids":[],"loose":["4OSBTYWVwsQhGLF9NHvIbR","563SfWAHJs4FBZMkRN0IFN","6O5TrlFWTYvznd9fMC0VvU","3bNv3VuUOKgrf5hu3YcuRo","273QnyCvJB65rScHJ1nPZb","1Yk0cQdMLx5RzzFTYwmuld","0gplL1WMoJ6iYaPgMCL0gX","3di5hcvxxciiqwMH1jarhY","6DEMMeWXfmFAXgDUMMzeg6","1MMuD3VaVq7qqfvRgSrbRs","6MksZu2sx5jzoPszxbRZMw","0iQ7Nc2YhlyGHeUi4R8Gl6","4BSluGpjdLQihMmKgHXMxp","7LK8PsXpWP2okRiC5VnlLP","6G4z9WbxyEeWdEQTfShACT","0JL7DoEqAUcOntWmBuOSdh","4PvVKyqJ6pLVi5HKpAjTPc","6NGRPL3AYwMAYkJh4EsZEU"]},"showtime":{"artists":[{"n":"Glee Cast","id":"0SCbttzoZTnLFebDYmAWCm"},{"n":"Lady Gaga"},{"n":"Rihanna"},{"n":"T-ARA","id":"1R52cwGf75yTf7I3Q0Irf8","q":["티아라"]},{"n":"BLACKPINK","id":"41MozSoPIsD1dJM0CLPjZF","late":true}],"ids":["3w0kbTGhBX8cvlQ7y8nPFb","0GtFgR54C5c6JMR998K6NT","6rjnRocdCULjLF61x2NR5e","1REX2q4Fverp8zH7KuSeZC","1zugfOhn6BebboqGcpUlba","5iYUt3rsgrGFU0nugdhYwj","3iAvTn62s7rvE6hm6fFodt","5gKfjl3XR7Oqf07gkjwLQk","5eYAZko7TMVUh6e2GGrmJX","4hBW3h6FnQNh7NRmyxLLG7","2kXnOV5df9njPkGKOiYDfr","7qekEQyGFRim7qNhxzkaLo","4Mpl9b4soNq6nILUkDTZZv","45njh5MiKw2VLaQQcwf4vt","27av1iaKazXJhMUERbRmK4","6Mqw9xwYTPj4PwgeBmggNX","43RFxeGkMUI7yhgPx3pojZ","3QqBjk2zXGE9nKTTrZNhHT","4DPEyZWPhRilf27HM1pUYB","3Q6ny7MOETlpX1VE83CzZE"],"loose":[]},"forever-mix":{"artists":[{"n":"Avril Lavigne","id":"0p4nmQO2msCgU4IF37Wi3j"},{"n":"Simple Plan","id":"2p4FqHnazRucYQHyDCdBrJ"},{"n":"BIGBANG","id":"4Kxlr1PRlDKEB0ekOCyHgX","q":["빅뱅"]},{"n":"2NE1","id":"1l0mKo96Jh9HVYONcRl3Yp"},{"n":"G-DRAGON","id":"30b9WulBM8sFuBo17nNq9c","q":["지드래곤"]},{"n":"Nicki Minaj","id":"0hCNtLu0JehylgoiP8L4Gh"},{"n":"iKON","id":"5qRSs6mvI17zrkJpOHkCoM","late":true},{"n":"B.I","id":"0UntV1Bw2hk3fbRrm9eMP6","late":true},{"n":"Katy Perry"},{"n":"Taylor Swift"},{"n":"Carly Rae Jepsen"},{"n":"Owl City","id":"07QEuhtrNmmZ0zEcqE9SF6"},{"n":"Adele","id":"4dpARuHxo51G3z768sgnrY"},{"n":"LEE HI","id":"7cVZApDoQZpS447nHTsNqu","q":["이하이"]},{"n":"Gotye","id":"2AsusXITU8P25dlRNhcAbG"},{"n":"AKMU","id":"6OwKE9Ez6ALxpTaKcT5ayv","q":["악동뮤지션"]},{"n":"WINNER","id":"5DuzBeOgFwViFcv00Q5PFb","late":true},{"n":"Glee Cast","id":"0SCbttzoZTnLFebDYmAWCm"},{"n":"Lady Gaga"},{"n":"Rihanna"},{"n":"T-ARA","id":"1R52cwGf75yTf7I3Q0Irf8","q":["티아라"]},{"n":"BLACKPINK","id":"41MozSoPIsD1dJM0CLPjZF","late":true}],"ids":["5xEM5hIgJ1jjgcEBfpkt2F","1jlG3KJ3gdYmhfuySFfpO1","00Mb3DuaIH1kjrwOku9CGU","2z4U9d5OAA4YLNXoCgioxo","54JKnDB3CzVu8wNAOM27BI","6sqNctd7MlJoKDOxPVCAvU","5XHf9PBxxHmJFuiDkGNIOA","5OuP08bgU2H7ZeDQQFQ6q8","0rqCCH30sxXPlMYoo2mk2A","4bia7OWZPoswlzXCqESYrR","471JGLzHPrgM4lS9mNOEIt","45hOioMDJktr86iKDHC8gr","0cZDC7uxNK8lqQ3GgyvCnD","4j3X4KX8rURekAVIFUhI23","6otiaV2fagE3s8IvP6WkwG","0I329vpTJRdSRjEcWaQsSL","1ZkuZUZf872L6l5XTCeuPz","10rChmECwPcvTTj4w07hq4","7sziTn5nHwrWf4K7gISaaU","518x7yFVDLkbOWNH0SOe9p","7mGk4gOciSMNc4W1S5W5dy","6rT0BKAbg4y35tukHcfk4N","3y2kWqVwRjwU49sbz5QGRD","6Ous3W4YQyJIXmDq4CyHya","2khCn0FtcHpiOPRchJxjfs","3gLhyrYm31eRAmr6DRMECX","5UteR9bUlDg8I70brft1Vh","2EwOnaGCrPjbmyZlt76NN4","0duGEEnNcvRgkeoZVx6qFu","1ErdaM9N7EJ7trhXFnDECg","193m2rJhVvkjr9c8acLoxZ","6bdrK3DnKZWfAsvO21oj1q","63J1RStsmoVKXNTCHRNxii","0HfsCAv2Bh9bJNxjD8Sm7S","29yVLesUDgcKvnTdipu3rw","5BzfRtVjyC4wbISHdbCvWL","3w0kbTGhBX8cvlQ7y8nPFb","0GtFgR54C5c6JMR998K6NT","6rjnRocdCULjLF61x2NR5e","1REX2q4Fverp8zH7KuSeZC","1zugfOhn6BebboqGcpUlba","5iYUt3rsgrGFU0nugdhYwj","3iAvTn62s7rvE6hm6fFodt","5gKfjl3XR7Oqf07gkjwLQk","5eYAZko7TMVUh6e2GGrmJX","4hBW3h6FnQNh7NRmyxLLG7","2kXnOV5df9njPkGKOiYDfr","7qekEQyGFRim7qNhxzkaLo","4Mpl9b4soNq6nILUkDTZZv","45njh5MiKw2VLaQQcwf4vt","27av1iaKazXJhMUERbRmK4","6Mqw9xwYTPj4PwgeBmggNX","43RFxeGkMUI7yhgPx3pojZ","3QqBjk2zXGE9nKTTrZNhHT","4DPEyZWPhRilf27HM1pUYB","3Q6ny7MOETlpX1VE83CzZE"],"loose":["4i115Ijs5MbfNBYpNsM0Sq","6mTFH5acKqe2fpxuFmiDjr","0VWmUJ3V0HFHgDwnLh9eli","6M78En84cFYQxdYABC2fZO","4aIgmON0kGOFooTuiIh2KS","3TSLqZssCoCdDlMhCJ08XW","3miMeSGd7rzJEtuhQnzm0f","4pZi0VxU2C8zuxCYfEtFuL","7GLlnuHjYIKy3YR59ziaQe","2rR2h6ApCN1NG8fi4pq85G","3BqfHyw9cLm6POreivziWN","4zXViIlvKDAjvIG5Keff87","1TmvMsKakEUCtLgkGYEZp4","1HEPfv1KllCYnVC1VmcpgD","4EwNWRBWdZ6bgvxRHlZ8OO","67Zrgf1AUktvq39nMq0k5M","4OSBTYWVwsQhGLF9NHvIbR","563SfWAHJs4FBZMkRN0IFN","6O5TrlFWTYvznd9fMC0VvU","3bNv3VuUOKgrf5hu3YcuRo","273QnyCvJB65rScHJ1nPZb","1Yk0cQdMLx5RzzFTYwmuld","0gplL1WMoJ6iYaPgMCL0gX","3di5hcvxxciiqwMH1jarhY","6DEMMeWXfmFAXgDUMMzeg6","1MMuD3VaVq7qqfvRgSrbRs","6MksZu2sx5jzoPszxbRZMw","0iQ7Nc2YhlyGHeUi4R8Gl6","4BSluGpjdLQihMmKgHXMxp","7LK8PsXpWP2okRiC5VnlLP","6G4z9WbxyEeWdEQTfShACT","0JL7DoEqAUcOntWmBuOSdh","4PvVKyqJ6pLVi5HKpAjTPc","6NGRPL3AYwMAYkJh4EsZEU"]}}};
   const API = 'https://api.spotify.com/v1';
   const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify';
   const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -535,6 +548,7 @@ html,body{overscroll-behavior:none}
       image: (imgs[1] || imgs[0] || {}).url || '', url: i.external_urls && i.external_urls.spotify, uri: i.uri,
       playing: !!p.is_playing, position: (p.progress_ms || 0) / 1000, duration: (i.duration_ms || 0) / 1000,
       shuffle: !!p.shuffle_state, repeatMode: p.repeat_state || 'off', repeat: !!p.repeat_state && p.repeat_state !== 'off', liked,
+      volume: p.device && typeof p.device.volume_percent === 'number' ? p.device.volume_percent : null, canVolume: !!(p.device && p.device.supports_volume !== false),
       message: 'Spotify · ' + ((p.device && p.device.name) || '연결됨')
     };
     return cached;
@@ -704,6 +718,7 @@ async function themeTracks(id, fresh) {
     command: async (c) => { await command(String(c)); return true; },
     theme: (id, opt) => playTheme(id, opt),
     prefs: async () => ({}),
+    volume: async (v) => { v = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); await api('PUT', '/me/player/volume?volume_percent=' + v); return v; },
     seek: async (ms) => { ms = Math.max(0, Math.round(Number(ms) || 0)); await api('PUT', '/me/player/seek?position_ms=' + ms); return true; },
     open: async (what) => { if (what === 'dashboard') window.open('https://developer.spotify.com/dashboard', '_blank', 'noopener'); return true; }
   };
@@ -1163,6 +1178,47 @@ const Clock = (() => {
 })();
 
 /* ═════════ player (demo data in the browser, Spotify through the Electron bridge) ═════════ */
+/* ═════════ volume: the tray speaker opens an XP-style slider that sets the Spotify device's volume ═════════ */
+const Volume = (() => {
+  let v = store.get("vol", 70), canSet = null, muted = null, hold = 0, sendT = 0, pending = null, pop = null;
+  const icon = () => { const b = $("#vol-btn svg"); if (b) setIcon(b, v === 0 ? "volume-x" : v < 40 ? "volume-1" : "volume-2"); };
+  function paint() {
+    icon(); if (!pop) return;
+    $(".vnum", pop).textContent = v; $(".vtrack i", pop).style.height = `calc(${v}% - ${v * 0.12}px)`; $(".vtrack b", pop).style.bottom = `calc(6px + ${v}% - ${v * 0.12}px)`;
+    $("input", pop).checked = v === 0;
+    $(".vnote", pop).textContent = !HOST || Player.state.demo ? "Spotify를 연결하면 실제 볼륨이 바뀌어요" : canSet === false ? "이 기기는 앱에서 볼륨을 못 바꿔요. 기기 볼륨 버튼을 써 주세요" : "";
+  }
+  async function send() {
+    if (!HOST || typeof HOST.volume !== "function" || Player.state.demo) return;
+    if (canSet === false) return;
+    const now = Date.now(); if (now - sendT < 250) { clearTimeout(pending); pending = setTimeout(send, 260); return; }
+    sendT = now; hold = now + 2500;
+    try { await HOST.volume(v); } catch (e) { toast(clean(e), 5000); }
+  }
+  function set(n, push = true) { v = clamp(Math.round(n), 0, 100); if (v > 0) muted = null; store.set("vol", v); paint(); if (push) send(); }
+  function open(show) {
+    if (show === undefined) show = !pop;
+    $("#vol-btn").classList.toggle("on", show);
+    if (!show) { if (pop) pop.remove(); pop = null; return; }
+    pop = document.createElement("div"); pop.id = "volpop";
+    pop.innerHTML = `<div class="vt">볼륨</div><div class="vtrack"><i></i><b></b></div><div class="vnum">0</div><label><input type="checkbox"> 음소거</label><div class="vnote"></div>`;
+    ui.appendChild(pop);
+    const tr = $(".vtrack", pop); let drag = false;
+    const at = e => { const r = tr.getBoundingClientRect(); set((1 - (e.clientY - r.top - 6 * S) / (r.height - 12 * S)) * 100); };
+    tr.addEventListener("pointerdown", e => { drag = true; tr.setPointerCapture(e.pointerId); at(e); });
+    tr.addEventListener("pointermove", e => { if (drag) at(e); });
+    tr.addEventListener("pointerup", () => { drag = false; });
+    pop.addEventListener("wheel", e => { e.preventDefault(); set(v + (e.deltaY < 0 ? 5 : -5)); }, { passive: false });
+    $("input", pop).addEventListener("change", e => { if (e.target.checked) { muted = v || 50; set(0); } else set(muted || 50); });
+    paint();
+  }
+  document.addEventListener("click", e => { if (e.target.closest("#vol-btn")) { e.stopPropagation(); open(); return; } if (pop && !e.target.closest("#volpop")) open(false); }, true);
+  return {
+    update(d) { if (typeof d.canVolume === "boolean") canSet = d.canVolume; if (typeof d.volume === "number" && Date.now() > hold) { v = d.volume; store.set("vol", v); } paint(); },
+    paint, open
+  };
+})();
+
 const Player = (() => {
   const DEMO = [
     ["I'm Just a Kid", "Simple Plan", 198], ["Sk8er Boi", "Avril Lavigne", 204], ["Forever Young", "BLACKPINK", 237], ["Fantastic Baby", "BIGBANG", 230],
@@ -1222,7 +1278,7 @@ const Player = (() => {
     try { const d = await HOST.state();
       if (d && d.connected) { const has = !!d.title;
         Object.assign(s, { demo: false, connected: true, title: has ? d.title : "재생 중인 곡이 없어요", artist: has ? (d.artist || "") : "▶ 를 누르면 테마 음악이 재생돼요", image: has ? (d.image || "") : "",
-          playing: has && !!d.playing, position: has ? (d.position || 0) : 0, duration: has ? (d.duration || 0) : 0, liked: !!d.liked, shuffle: !!d.shuffle, repeat: !!d.repeat, message: d.message || "" }); lastTick = performance.now();
+          playing: has && !!d.playing, position: has ? (d.position || 0) : 0, duration: has ? (d.duration || 0) : 0, liked: !!d.liked, shuffle: !!d.shuffle, repeat: !!d.repeat, message: d.message || "" }); lastTick = performance.now(); Volume.update(d);
         if (!autoDone) { autoDone = true; if (cfg.autoplay === "on" && !d.playing) setTimeout(() => Themes.play(null, true), 300); } }
       else if (!s.demo) { s.connected = false; s.demo = true; s.message = ""; demoLoad(idx, true); }
       render();
@@ -1303,10 +1359,11 @@ const Themes = (() => {
     ["street-culture", "STREET CULTURE", "BIGBANG · 2NE1 · G-DRAGON · Nicki Minaj", "#b3243b", "Street Culture Night", "iKON · B.I"],
     ["endless-summer", "ENDLESS SUMMER", "Katy Perry · Taylor Swift · Carly Rae Jepsen · Owl City", "#E9A444", "Endless Summer Days", ""],
     ["memory-lane", "MEMORY LANE", "Adele · 이하이 · Gotye · AKMU", "#7f8fb8", "Memory Lane", "WINNER"],
-    ["showtime", "SHOWTIME", "Glee Cast · Lady Gaga · Rihanna · T-ARA", "#ff6fa5", "Showtime", "BLACKPINK"]];
+    ["showtime", "SHOWTIME", "Glee Cast · Lady Gaga · Rihanna · T-ARA", "#ff6fa5", "Showtime", "BLACKPINK"],
+    ["forever-mix", "FOREVER MIX", "모든 테마 아티스트 · 2000–2013 랜덤", "linear-gradient(180deg,#36D9EF,#ff6fa5,#E9A444)", "Forever Mix", "iKON · B.I · WINNER · BLACKPINK"]];
   let busy = false;
   function paint() {
-    $("#themes").innerHTML = T.map(([id, n, a, c, , late]) => `<button class="th-row${cfg.theme === id ? " on" : ""}" data-theme="${id}"><span class="sw" style="background:${c}"></span><div><div class="n">${n}</div><div class="a">${a}${cfg.fresh === "on" && late ? " · " + late : ""}</div></div><span class="tag">${cfg.theme === id ? "선택됨" : "▶ 재생"}</span></button>`).join("");
+    $("#themes").innerHTML = T.map(([id, n, a, c, , late]) => `<button class="th-row${cfg.theme === id ? " on" : ""}${id === "forever-mix" ? " mix" : ""}" data-theme="${id}"><span class="sw" style="background:${c}"></span><div><div class="n">${n}</div><div class="a">${a}${cfg.fresh === "on" && late ? " · " + late : ""}</div></div><span class="tag">${cfg.theme === id ? "선택됨" : "▶ 재생"}</span></button>`).join("");
     const cur = T.find(t => t[0] === cfg.theme) || T[0]; $("#cap-scene").textContent = cur[4];
   }
   async function play(id, quiet) {
