@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://*.scdn.co https://*.spotifycdn.com; font-src 'self'; manifest-src 'self'; connect-src https://api.open-meteo.com https://api.spotify.com https://accounts.spotify.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://*.scdn.co https://*.spotifycdn.com; font-src 'self'; manifest-src 'self'; connect-src https://api.open-meteo.com https://api.spotify.com https://accounts.spotify.com https://lrclib.net">
 <meta name="theme-color" content="#1455BA">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -170,6 +170,36 @@ input.num{width:70px;height:32px;border:2px solid var(--edge);border-radius:6px;
 .pl.soon .nm{color:#9fb2cb}
 #hots{position:absolute;inset:0;pointer-events:none}
 #ui.hide-ui #hots{display:none}
+/* lyrics: a subtitle over the scene (stays when the windows are hidden) and the Lyrics window */
+#lyr-sub{position:absolute;transform:translateX(-50%);width:max-content;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  padding:4px 12px;border:2px dashed transparent;border-radius:8px;transition:opacity .25s}
+#lyr-sub:hover{border-color:rgba(180,244,251,.4)}
+#lyr-sub.drag{cursor:grabbing;border-color:#b4f4fb;background:rgba(8,22,48,.25)}
+#lyr-sub.dim{opacity:.5}
+#lyr-sub .a{font-size:27px;font-weight:700;line-height:1.3;color:#fff;text-shadow:-2px 0 #071a35,2px 0 #071a35,0 -2px #071a35,0 2px #071a35,-2px -2px #071a35,2px 2px #071a35,-2px 2px #071a35,2px -2px #071a35,0 4px 0 rgba(0,0,0,.35)}
+#lyr-sub .b{margin-top:4px;font-size:18px;line-height:1.3;color:#d5e2f2;text-shadow:-2px 0 #071a35,2px 0 #071a35,0 -2px #071a35,0 2px #071a35,-2px -2px #071a35,2px 2px #071a35,-2px 2px #071a35,2px -2px #071a35}
+#lyr-sub .a:empty,#lyr-sub .b:empty{display:none}
+#lyr-sub .a.in{animation:lyrin .24s steps(3)}
+@keyframes lyrin{from{opacity:0;transform:translateY(6px)}}
+#w-lyrics{width:400px}
+#w-lyrics .body{padding:8px 12px 8px;display:flex;flex-direction:column;gap:6px}
+#lyr-head{font-size:15px;color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+#lyr-lines{position:relative;height:300px;overflow-y:auto;text-align:center;padding:4px 6px;scrollbar-width:thin;scrollbar-color:#40597f transparent;overscroll-behavior:contain}
+#lyr-lines.sync{padding:130px 6px}
+#lyr-lines p{margin:0;padding:3px 0;font-size:17px;line-height:1.4;color:#a9bdd8;overflow-wrap:anywhere}
+#lyr-lines.sync p{color:#7f96b8}
+#lyr-lines.sync p.past,#lyr-lines p.gap{color:#4d6487}
+#lyr-lines.sync p.on{font-size:21px;font-weight:700;color:#63e6f7;text-shadow:0 0 8px rgba(54,217,239,.45)}
+#lyr-lines .msg{padding:110px 14px 0;font-size:17px;line-height:1.5;color:var(--dim)}
+#lyr-ctl{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--dim);border-top:2px solid #233a5e;padding-top:8px}
+#lyr-ctl button{height:30px;padding:0 9px;border:2px solid var(--edge2);border-radius:6px;background:#0e2444;font-size:15px}
+#lyr-ctl button:hover{background:#17376a}
+#lyr-ctl button:disabled{opacity:.35;pointer-events:none}
+#lyr-ctl b{font-weight:400;min-width:54px;text-align:center;color:#eaf6ff}
+#lyr-ctl .sw{margin-left:auto}
+#lyr-ctl .sw.on{background:linear-gradient(180deg,#63e6f7,#2bc6e3);color:#06203a;font-weight:700;border-color:#b4f4fb}
+#lyr-foot{display:flex;gap:8px;font-size:13px;color:#7f97b8}
+#lyr-foot .src{margin-left:auto;white-space:nowrap}
 .hot{position:absolute;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;margin:0}
 .hot .tag{position:absolute;height:32px;line-height:28px;padding:0 12px;white-space:nowrap;font-size:18px;color:#eaf6ff;pointer-events:none;opacity:0;transition:opacity .12s;
   background:rgba(8,22,48,.9);border:2px solid #b4f4fb;border-radius:8px;box-shadow:0 0 0 2px rgba(6,16,36,.7),3px 3px 0 rgba(0,0,0,.35)}
@@ -309,13 +339,18 @@ html,body{overscroll-behavior:none}
 .th-row{padding:10px 12px}
 #w-spotify [data-act="mini-toggle"]{display:none}
 #desk{background:linear-gradient(180deg,#0b1626 0,#0b1626 60%,#122033 100%)}
+#w-lyrics{width:444px}
+#lyr-lines{height:330px}
+#lyr-sub .a{font-size:22px}
+#lyr-sub .b{font-size:16px}
+#lyr-ctl button{height:36px}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.6.3 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.7.0 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -325,6 +360,7 @@ html,body{overscroll-behavior:none}
     <canvas id="scene" role="img" aria-label="시간에 따라 변하는 픽셀아트 학교 풍경"></canvas>
     <div id="ui">
       <div id="hots"></div>
+      <div id="lyr-sub" hidden title="드래그해서 옮길 수 있어요 · 두 번 누르면 가사 창이 열려요"><div class="a"></div><div class="b"></div></div>
       <!-- sidebar -->
       <nav class="win" id="w-side" data-win="side" aria-label="메뉴">
         <div class="logo" data-drag>
@@ -337,6 +373,7 @@ html,body{overscroll-behavior:none}
         <button class="mi" data-menu="timer"><svg class="ic" data-ic="alarm-clock"></svg>Timer</button>
         <button class="mi" data-menu="diary"><svg class="ic" data-ic="book-open"></svg>Diary</button>
         <button class="mi" data-menu="playlist"><svg class="ic" data-ic="bulletlist"></svg>Playlist</button>
+        <button class="mi" data-menu="lyrics"><svg class="ic" data-ic="mic"></svg>Lyrics</button>
         <button class="mi" data-menu="settings"><svg class="ic" data-ic="settings-cog"></svg>Settings</button>
       </nav>
 
@@ -451,6 +488,19 @@ html,body{overscroll-behavior:none}
         <div class="body" id="themes"></div>
       </section>
 
+      <section class="win" id="w-lyrics" data-win="lyrics" hidden>
+        <div class="tb" data-drag>
+          <div class="t">Lyrics <svg class="ic ht" data-ic="heart"></svg></div>
+          <button class="tbtn" data-close aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
+        </div>
+        <div class="body">
+          <div id="lyr-head"></div>
+          <div id="lyr-lines"></div>
+          <div id="lyr-ctl"><span class="lb">싱크</span><button data-lo="-500" title="가사가 0.5초 늦게 나와요">가사 늦게</button><b id="lyr-off">0.0초</b><button data-lo="500" title="가사가 0.5초 빨리 나와요">가사 빨리</button><button id="lyr-subbtn" class="sw">자막 ON</button></div>
+          <div id="lyr-foot"><span id="lyr-stat"></span><span class="src">가사 · LRCLIB</span></div>
+        </div>
+      </section>
+
       <!-- settings -->
       <section class="win" id="w-settings" data-win="settings" hidden>
         <div class="tb" data-drag>
@@ -465,6 +515,8 @@ html,body{overscroll-behavior:none}
           <div class="set"><label>창 배치</label><div class="seg"><button id="s-reset">처음 배치로 되돌리기</button></div></div>
           <div class="set"><label>테마 음악 자동 재생</label><div class="seg" id="s-auto"><button data-v="on" class="on">ON</button><button data-v="off">OFF</button></div></div>
           <div class="set"><label>최신곡 섞기 (2014~)</label><div class="seg" id="s-fresh"><button data-v="on">ON</button><button data-v="off" class="on">OFF</button></div></div>
+          <div class="set"><label>가사</label><div class="seg" id="s-lyrics"><button data-v="on" class="on">ON</button><button data-v="off">OFF</button></div></div>
+          <div class="set"><label>가사 자막 (풍경 위)</label><div class="seg" id="s-sub"><button data-v="on" class="on">ON</button><button data-v="off">OFF</button><button id="s-subpos">자막 위치 되돌리기</button></div></div>
           <div class="set" id="row-quit"><label>닫을 때 Spotify도 종료</label><div class="seg" id="s-quit"><button data-v="on" class="on">ON</button><button data-v="off">OFF</button></div></div>
           <div class="set"><label>화면</label><div class="seg"><button id="s-hide">창 숨기고 풍경만 보기 (H)</button></div></div>
           <div class="set"><label>SPOTIFY</label><div class="note" id="s-spotify">미리보기에서는 데모 곡이 표시돼요. 설치형 프로그램에서 Spotify 계정을 연결할 수 있어요.</div>
@@ -778,7 +830,16 @@ async function themeTracks(id, fresh) {
     prefs: async () => ({}),
     volume: async (v) => { v = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); await api('PUT', '/me/player/volume?volume_percent=' + v); return v; },
     seek: async (ms) => { ms = Math.max(0, Math.round(Number(ms) || 0)); await api('PUT', '/me/player/seek?position_ms=' + ms); return true; },
-    open: async (what) => { if (what === 'dashboard') window.open('https://developer.spotify.com/dashboard', '_blank', 'noopener'); return true; }
+    open: async (what) => { if (what === 'dashboard') window.open('https://developer.spotify.com/dashboard', '_blank', 'noopener'); return true; },
+    lyrics: async (p) => {                                 // LRCLIB, a free open lyrics database: only the song title and artist are sent
+      const q = new URLSearchParams();
+      for (const k of ['track_name', 'artist_name', 'q']) if (p && p[k]) q.set(k, String(p[k]).slice(0, 200));
+      if (![...q.keys()].length) return [];
+      const r = await fetch('https://lrclib.net/api/search?' + q, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error('가사 서버 오류 ' + r.status);
+      const j = await r.json();
+      return (Array.isArray(j) ? j : []).slice(0, 12).map(x => ({ trackName: x.trackName || '', artistName: x.artistName || '', duration: Number(x.duration) || 0, instrumental: !!x.instrumental, plainLyrics: x.plainLyrics || '', syncedLyrics: x.syncedLyrics || '' }));
+    }
   };
 })();
 </script>
@@ -799,7 +860,7 @@ const MINI = location.hash === "#mini";    // the small always-on-top window of 
 const chan = "BroadcastChannel" in window ? new BroadcastChannel("fy-player") : null;   // keeps both windows in step
 
 /* ═════════ icons (pixelarticons, MIT) + a few custom pixel glyphs ═════════ */
-const ICONS = {"home":"M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z","map-pin":"M7 2h10v2H7zM5 4h2v2H5zm14 0h-2v2h2zM7 17h2v2H7zm2 2h2v2H9zm6-2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-6-7h2v3H5zm12 0h2v3h-2zM3 6h2v8H3zm18 0h-2v8h2zM10 6h4v2h-4zM8 8h2v4H8zm2 4h4v2h-4zm4-4h2v4h-2z","music":"M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z","alarm-clock":"M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z","book-open":"M2 3h9v2H2zM0 19h11v2H0zM13 3h9v2h-9zm0 16h11v2H13zM11 5h2v18h-2zM0 5h2v14H0zm22 0h2v14h-2zm-7 2h5v2h-5zm0 4h5v2h-5zm0 4h2v2h-2z","bulletlist":"M10 5h12v2H10zm0 4h8v2h-8zm0 4h12v2H10zm0 4h8v2h-8zm-4-6H4V9h2v2ZM4 9H2V7h2v2Zm4 0H6V7h2v2ZM6 7H4V5h2v2Zm-2 6h2v2H4zm0 4h2v2H4zm-2 0v-2h2v2zm4 0v-2h2v2z","settings-cog":"M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z","heart":"M13 22h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 16H5v-2h2v2Zm12 0h-2v-2h2v2ZM5 14H3v-2h2v2Zm16 0h-2v-2h2v2ZM3 12H1V6h2v6Zm20 0h-2V6h2v6ZM13 8h-2V6h2v2ZM5 6H3V4h2v2Zm6 0H9V4h2v2Zm4 0h-2V4h2v2Zm6 0h-2V4h2v2ZM9 4H5V2h4v2Zm10 0h-4V2h4v2Z","shuffle":"M10 19H2v-2h8v2Zm12 0h-8v-2h8v2Zm-10-2h-2v-6h2v6Zm6-10h2v2h2v2h-2v2h-2v2h-2v-4h-4V9h4V5h2v2ZM8 11H2V9h6v2Z","repeat":"M17 5h2v2h-2zM5 17h2v2H5zm6-14h2v6h-2zM9 1h2v8H9zm0 8h2v2H9zm10 8H9v2h10zM5 7H3v10h2z M13 15h-2v6h2zm2-2h-2v8h2zm0 8h-2v2h2zM5 5h10v2H5zm14 12h2V7h-2z","close":"M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z","volume-2":"M13 22h-2v-2H9v-2h2V6H9V4h2V2h2v20Zm-4-4H7v-2h2v2Zm10 0h-4v-2h4v2ZM7 10H5v4h2v2H3V8h4v2Zm14 6h-2V8h2v8Zm-4-2h-2v-4h2v4ZM9 8H7V6h2v2Zm10 0h-4V6h4v2Z","wifi":"M11 19h2v2h-2zm-4-3h2v2H7zm8 0h2v2h-2zm-6-2h6v2H9zm-5-1h2v2H4zm2-2h2v2H6zm2-2h8v2H8zm-7 1h2v2H1zm20 0h2v2h-2zM3 8h2v2H3zm2-2h2v2H5zm2-2h10v2H7zm12 4h2v2h-2zm-2-2h2v2h-2zm1 7h2v2h-2zm-2-2h2v2h-2z","folder":"M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z","chevron-left":"M8 13v-2h2v2H8Zm2-2V9h2v2h-2Zm0 4v-2h2v2h-2Zm2-6V7h2v2h-2Zm0 8v-2h2v2h-2Zm2-10V5h2v2h-2Zm0 12v-2h2v2h-2Z","chevron-right":"M16 13v-2h-2v2h2Zm-2-2V9h-2v2h2Zm0 4v-2h-2v2h2Zm-2-6V7h-2v2h2Zm0 8v-2h-2v2h2ZM10 7V5H8v2h2Zm0 12v-2H8v2h2Z","sparkle":"M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z","minus":"M4 11h16v2H4z","square":"M2 4h2v16H2zm2 16h16v2H4zM20 4h2v16h-2zM4 2h16v2H4z","reload":"M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z M20 18H4v-2h16z","scale":"M13 9h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v8h-2z M13 3h8v2h-8zm-2 12H9v-2h2zm-2 2H7v-2h2zm-2 2H5v-2h2zm-2 2H3v-8h2z M11 21H3v-2h8z"};
+const ICONS = {"home":"M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z","map-pin":"M7 2h10v2H7zM5 4h2v2H5zm14 0h-2v2h2zM7 17h2v2H7zm2 2h2v2H9zm6-2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-6-7h2v3H5zm12 0h2v3h-2zM3 6h2v8H3zm18 0h-2v8h2zM10 6h4v2h-4zM8 8h2v4H8zm2 4h4v2h-4zm4-4h2v4h-2z","music":"M4 12h4v2H4zm-2 2h2v4H2zm2 4h4v2H4zM8 6h2v12H8zm10 0h2v12h-2zm-6 8h2v4h-2zm2-2h4v2h-4zm0 6h4v2h-4zM10 4h8v2h-8z","alarm-clock":"M8 5h8v2H8zm0 14h8v2H8zM6 7h2v2H6zm0 10h2v2H6zM16 7h2v2h-2zm0 10h2v2h-2zM4 9h2v8H4zm14 0h2v8h-2zM4 2h2v2H4zm0 17h2v2H4zm14 0h2v2h-2zm0-17h2v2h-2zM2 4h2v2H2zm18 0h2v2h-2zm-9 5h2v4h-2zm2 4h2v2h-2z","book-open":"M2 3h9v2H2zM0 19h11v2H0zM13 3h9v2h-9zm0 16h11v2H13zM11 5h2v18h-2zM0 5h2v14H0zm22 0h2v14h-2zm-7 2h5v2h-5zm0 4h5v2h-5zm0 4h2v2h-2z","bulletlist":"M10 5h12v2H10zm0 4h8v2h-8zm0 4h12v2H10zm0 4h8v2h-8zm-4-6H4V9h2v2ZM4 9H2V7h2v2Zm4 0H6V7h2v2ZM6 7H4V5h2v2Zm-2 6h2v2H4zm0 4h2v2H4zm-2 0v-2h2v2zm4 0v-2h2v2z","settings-cog":"M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z","heart":"M13 22h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 16H5v-2h2v2Zm12 0h-2v-2h2v2ZM5 14H3v-2h2v2Zm16 0h-2v-2h2v2ZM3 12H1V6h2v6Zm20 0h-2V6h2v6ZM13 8h-2V6h2v2ZM5 6H3V4h2v2Zm6 0H9V4h2v2Zm4 0h-2V4h2v2Zm6 0h-2V4h2v2ZM9 4H5V2h4v2Zm10 0h-4V2h4v2Z","shuffle":"M10 19H2v-2h8v2Zm12 0h-8v-2h8v2Zm-10-2h-2v-6h2v6Zm6-10h2v2h2v2h-2v2h-2v2h-2v-4h-4V9h4V5h2v2ZM8 11H2V9h6v2Z","repeat":"M17 5h2v2h-2zM5 17h2v2H5zm6-14h2v6h-2zM9 1h2v8H9zm0 8h2v2H9zm10 8H9v2h10zM5 7H3v10h2z M13 15h-2v6h2zm2-2h-2v8h2zm0 8h-2v2h2zM5 5h10v2H5zm14 12h2V7h-2z","close":"M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z","volume-2":"M13 22h-2v-2H9v-2h2V6H9V4h2V2h2v20Zm-4-4H7v-2h2v2Zm10 0h-4v-2h4v2ZM7 10H5v4h2v2H3V8h4v2Zm14 6h-2V8h2v8Zm-4-2h-2v-4h2v4ZM9 8H7V6h2v2Zm10 0h-4V6h4v2Z","wifi":"M11 19h2v2h-2zm-4-3h2v2H7zm8 0h2v2h-2zm-6-2h6v2H9zm-5-1h2v2H4zm2-2h2v2H6zm2-2h8v2H8zm-7 1h2v2H1zm20 0h2v2h-2zM3 8h2v2H3zm2-2h2v2H5zm2-2h10v2H7zm12 4h2v2h-2zm-2-2h2v2h-2zm1 7h2v2h-2zm-2-2h2v2h-2z","folder":"M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z","chevron-left":"M8 13v-2h2v2H8Zm2-2V9h2v2h-2Zm0 4v-2h2v2h-2Zm2-6V7h2v2h-2Zm0 8v-2h2v2h-2Zm2-10V5h2v2h-2Zm0 12v-2h2v2h-2Z","chevron-right":"M16 13v-2h-2v2h2Zm-2-2V9h-2v2h2Zm0 4v-2h-2v2h2Zm-2-6V7h-2v2h2Zm0 8v-2h-2v2h2ZM10 7V5H8v2h2Zm0 12v-2H8v2h2Z","sparkle":"M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z","minus":"M4 11h16v2H4z","square":"M2 4h2v16H2zm2 16h16v2H4zM20 4h2v16h-2zM4 2h16v2H4z","reload":"M16 4h2v6h-2zm-2-2h2v2h-2zm0 2h2v8h-2zM4 8H2v5h2z M4 6h16v2H4zm4 14H6v-6h2zm2 2H8v-2h2zm0-2H8v-8h2zm10-4h2v-5h-2z M20 18H4v-2h16z","mic":"M10 2h4v2h-4zM8 4h2v10H8zm2 10h4v2h-4zm4-10h2v10h-2zM4 10h2v6H4zm2 6h2v2H6zm2 2h8v2H8zm8-2h2v2h-2zm2-6h2v6h-2zm-7 10h2v2h-2z","scale":"M13 9h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v8h-2z M13 3h8v2h-8zm-2 12H9v-2h2zm-2 2H7v-2h2zm-2 2H5v-2h2zm-2 2H3v-8h2z M11 21H3v-2h8z"};
 Object.assign(ICONS, {
   "play-solid": "M8 4h2v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2H8z",
   "pause-solid": "M6 4h4v16H6zM14 4h4v16h-4z",
@@ -867,7 +928,8 @@ const WM = (() => {
     mini:     { ax: "r", ox: 10, ay: "t", oy: 120, open: false },
     diary:    { ax: "l", ox: 15, ay: "t", oy: 120, open: false },
     playlist: { ax: "l", ox: 10, ay: "t", oy: 110, open: false },
-    settings: { ax: "l", ox: 10, ay: "t", oy: 96,  open: false }
+    settings: { ax: "l", ox: 10, ay: "t", oy: 96,  open: false },
+    lyrics:   { ax: "l", ox: 8,  ay: "t", oy: 100, open: false }
   };
   const HOME = ["spotify", "clock"];
   let st = Object.assign({}, JSON.parse(JSON.stringify(DEF)));
@@ -965,7 +1027,7 @@ function toast(msg, ms = 3200) {
 }
 
 /* ═════════ settings ═════════ */
-const cfg = Object.assign({ phase: "auto", motion: "on", clock: "12", place: "school", theme: "after-school", autoplay: "on", fresh: "off", quitSpotify: "on" }, store.get("cfg", {}));
+const cfg = Object.assign({ phase: "auto", motion: "on", clock: "12", place: "school", theme: "after-school", autoplay: "on", fresh: "off", quitSpotify: "on", lyrics: "on", sub: "on" }, store.get("cfg", {}));
 if (matchMedia("(prefers-reduced-motion: reduce)").matches && !store.get("cfg", null)) cfg.motion = "off";
 function segBind(sel, key, cb) {
   const box = $(sel);
@@ -1663,6 +1725,174 @@ if (HOST && !MINI) {
   info();
 }
 
+/* ═════════ lyrics: line-synced lyrics from LRCLIB (a free, open lyrics database), shown in the Lyrics window and as a subtitle over the scene ═════════ */
+const Lyrics = (() => {
+  const sub = $("#lyr-sub"), A = $(".a", sub), B = $(".b", sub), box = $("#lyr-lines"), head = $("#lyr-head"), stat = $("#lyr-stat"), offEl = $("#lyr-off"), subBtn = $("#lyr-subbtn");
+  const SUB0 = { x: 0.5, y: 0.58 };                       // where the subtitle sits until it is dragged: its centre and its bottom edge, as shares of the screen
+  let pos = Object.assign({}, SUB0, store.get("lyrSub", {}));
+  let cache = null, key = "", song = null, ent, lines = null, idx = -2, waitUntil = 0, retryAt = 0, holdScroll = 0, wasOpen = false, lastA = null, lastB = null;
+  const C = () => cache || (cache = store.get("lyr", {}));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9가-힣ㄱ-ㆎ぀-ヿ一-鿿]+/g, " ").trim();
+  const cleanTitle = t => String(t || "").replace(/\s+-\s+.*\b(remaster|remastered|version|edit|mix|live|mono|stereo|from|radio|single|deluxe|acoustic|bonus|recorded)\b.*$/i, "")
+    .replace(/\s*[(\[][^)\]]*\b(feat|ft|with|remaster|remastered|version|edit|from|live|radio)\b[^)\]]*[)\]]/ig, "").trim();
+  const firstArtist = a => String(a || "").split(", ")[0].trim();
+  const keyOf = (t, a) => norm(cleanTitle(t)) + "|" + norm(firstArtist(a));
+  function saveCache() {
+    const c = C(), ks = Object.keys(c);
+    if (ks.length > 250) ks.sort((p, q) => c[p].at - c[q].at).slice(0, ks.length - 250).forEach(k => delete c[k]);
+    store.set("lyr", c);
+  }
+  function parse(txt) {                                    // "[01:02.34] words" → [[62340, "words"], …]
+    const out = [];
+    for (const raw of String(txt || "").split(/\r?\n/)) {
+      const tags = [...raw.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)]; if (!tags.length) continue;
+      const text = raw.replace(/\[[^\]]*\]/g, "").trim();
+      for (const m of tags) out.push([Math.round((+m[1] * 60 + parseFloat(m[2].replace(":", "."))) * 1000), text]);
+    }
+    return out.sort((p, q) => p[0] - q[0]);
+  }
+  /* the best match for the song playing: same artist and title; synced lyrics of a recording of the same length come first */
+  function pick(list, T, Ar, dur) {
+    const t0 = norm(T), a0 = norm(Ar), same = (x, y) => !!x && !!y && (x === y || x.includes(y) || y.includes(x));
+    const c = (Array.isArray(list) ? list : []).filter(x => x && same(norm(x.artistName), a0) && same(norm(cleanTitle(x.trackName)), t0) && (x.instrumental || x.syncedLyrics || x.plainLyrics));
+    if (!c.length) return null;
+    const d = x => dur && x.duration ? Math.abs(x.duration - dur) : 0, rank = x => (x.syncedLyrics && d(x) <= 3 ? 0 : 2) + (x.syncedLyrics || x.plainLyrics ? 0 : 1);
+    c.sort((p, q) => rank(p) - rank(q) || d(p) - d(q));
+    return Object.assign({}, c[0], { close: d(c[0]) <= 3 });
+  }
+  async function find(t, a, dur) {
+    const T = cleanTitle(t), Ar = firstArtist(a);
+    let best = pick(await HOST.lyrics({ track_name: T, artist_name: Ar }), T, Ar, dur);
+    if (!best) best = pick(await HOST.lyrics({ q: T + " " + Ar }), T, Ar, dur);
+    const e = { at: Date.now(), o: 0 };
+    if (!best) e.none = 1;
+    else {
+      if (best.syncedLyrics && best.close) e.s = best.syncedLyrics;                // a different recording's timing would run off, so then only the words are kept
+      e.p = best.plainLyrics || (best.syncedLyrics ? parse(best.syncedLyrics).map(l => l[1]).join("\n") : "");
+      if (best.instrumental && !e.s && !e.p) e.i = 1;
+    }
+    return e;
+  }
+  async function load(k) {
+    ent = "loading"; paint();
+    try { const e = await find(song.t, song.a, song.d); C()[k] = e; saveCache(); if (key === k) { ent = e; paint(); } }
+    catch { if (key === k) { ent = "error"; retryAt = Date.now() + 60000; paint(); } }
+  }
+  const live = () => { const s = Player.state; return !!HOST && typeof HOST.lyrics === "function" && !s.demo && s.connected && s.duration > 0; };
+  function paint() {
+    const s = Player.state; let msg = "";
+    head.textContent = key && song ? `${song.t} · ${firstArtist(song.a)}` : "";
+    if (cfg.lyrics !== "on") msg = "가사 기능이 꺼져 있어요. Settings에서 켤 수 있어요.";
+    else if (!HOST || typeof HOST.lyrics !== "function") msg = "설치형 프로그램과 폰 앱에서 Spotify로 듣는 곡의 가사가 나와요.";
+    else if (s.demo || !s.connected) msg = "Spotify를 연결하면 지금 듣는 곡의 가사가 나와요.";
+    else if (!key) msg = "재생 중인 곡이 없어요.";
+    else if (ent === undefined || ent === "loading") msg = "가사 찾는 중…";
+    else if (ent === "error") msg = "가사 서버에 연결하지 못했어요. 잠시 뒤 다시 찾아볼게요.";
+    else if (ent.none) msg = "이 곡은 가사를 찾지 못했어요.";
+    else if (ent.i) msg = "연주곡이에요.";
+    lines = !msg && ent.s ? parse(ent.s) : null;
+    box.classList.toggle("sync", !!lines);
+    if (msg) { box.innerHTML = `<div class="msg">${esc(msg)}</div>`; stat.textContent = ""; }
+    else if (lines) { box.innerHTML = lines.map(l => l[1] ? `<p>${esc(l[1])}</p>` : `<p class="gap">♪</p>`).join(""); stat.textContent = "노래에 맞춰 넘어가요"; }
+    else { box.innerHTML = String(ent.p || "").split(/\r?\n/).map(t => t.trim() ? `<p>${esc(t)}</p>` : "<p>&nbsp;</p>").join(""); stat.textContent = "시간 정보가 없는 가사예요 · 자막은 안 나와요"; }
+    box.scrollTop = 0; idx = -2; lastA = lastB = null;
+    paintOff();
+  }
+  function paintOff() {
+    const o = ent && typeof ent === "object" ? ent.o || 0 : 0;
+    offEl.textContent = (o > 0 ? "+" : "") + (o / 1000).toFixed(1) + "초";
+    $$("[data-lo]").forEach(b => { b.disabled = !lines; });
+  }
+  function toggles() {
+    subBtn.textContent = "자막 " + (cfg.sub === "on" ? "ON" : "OFF"); subBtn.classList.toggle("on", cfg.sub === "on");
+    for (const [sel, k] of [["#s-lyrics", "lyrics"], ["#s-sub", "sub"]]) $$(sel + " button[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === cfg[k]));
+  }
+  function mark(i, now) {
+    const ps = box.children;
+    for (let j = 0; j < ps.length; j++) { ps[j].classList.toggle("past", j < i); ps[j].classList.toggle("on", j === i); }
+    if (!WM.isOpen("lyrics") || (!now && Date.now() < holdScroll)) return;
+    const p = i >= 0 ? ps[i] : null;
+    box.scrollTo({ top: p ? p.offsetTop - box.clientHeight / 2 + p.offsetHeight / 2 : 0, behavior: now || cfg.motion === "off" ? "auto" : "smooth" });
+  }
+  function place() {
+    if (sub.hidden) return;
+    sub.style.maxWidth = Math.round(deskW * 0.72) + "px";
+    const w = sub.offsetWidth, h = sub.offsetHeight;
+    sub.style.left = Math.round(clamp(pos.x * deskW, w / 2 + 6, deskW - w / 2 - 6)) + "px";
+    sub.style.top = Math.round(clamp(pos.y * deskH - h, 6, deskH - h - 6)) + "px";
+  }
+  function setSub(a, b, dim) {
+    const show = cfg.sub === "on" && !!(a || b);
+    if (sub.hidden === show) { sub.hidden = !show; lastA = lastB = null; }
+    if (!show) return;
+    if (a !== lastA) { A.textContent = a; A.classList.remove("in"); if (a && cfg.motion !== "off") { void A.offsetWidth; A.classList.add("in"); } }
+    if (b !== lastB) B.textContent = b;
+    if (a !== lastA || b !== lastB) { lastA = a; lastB = b; place(); }
+    sub.classList.toggle("dim", !!dim);
+  }
+  function frame() {
+    if (cfg.lyrics !== "on" || !live()) {
+      if (key) { key = ""; song = null; ent = undefined; paint(); }
+      setSub("", ""); return;
+    }
+    const s = Player.state, k = keyOf(s.title, s.artist), now = Date.now();
+    if (k !== key) {
+      key = k; song = { t: s.title, a: s.artist, d: s.duration };
+      ent = C()[k]; if (ent && now - ent.at > (ent.none ? 7 : 120) * 864e5) ent = undefined;
+      waitUntil = now + 700; paint();                      // skipping through songs only looks up the one you stay on
+    }
+    if (ent === "error" && now >= retryAt) ent = undefined;
+    if (ent === undefined && now >= waitUntil) load(k);
+    const open = WM.isOpen("lyrics");
+    if (!lines || !lines.length) { setSub("", ""); wasOpen = open; return; }
+    const t = s.position * 1000 + (ent.o || 0) + 150;      // a little ahead, so the line is up as it is sung
+    let i = -1; while (i + 1 < lines.length && lines[i + 1][0] <= t) i++;
+    if (i !== idx || (open && !wasOpen)) { mark(i, i === idx || idx === -2); idx = i; }
+    wasOpen = open;
+    let a = i >= 0 ? lines[i][1] : "";
+    if (a && i === lines.length - 1 && t - lines[i][0] > 8000) a = "";
+    let n = i + 1; while (n < lines.length && !lines[n][1]) n++;
+    const b = n < lines.length && (a || lines[n][0] - t < 5000) ? lines[n][1] : "";
+    setSub(a, b, !s.playing);
+  }
+  /* window */
+  $("#w-lyrics").addEventListener("click", e => {
+    const o = e.target.closest("[data-lo]");
+    if (o && lines && ent && typeof ent === "object") { ent.o = clamp((ent.o || 0) + +o.dataset.lo, -15000, 15000); C()[key] = ent; saveCache(); paintOff(); idx = -2; }
+    if (e.target.closest("#lyr-subbtn")) { cfg.sub = cfg.sub === "on" ? "off" : "on"; store.set("cfg", cfg); toggles(); toast(cfg.sub === "on" ? "가사 자막을 켰어요 · 드래그해서 옮길 수 있어요" : "가사 자막을 껐어요"); }
+  });
+  const hold = () => { holdScroll = Date.now() + 5000; };   // reading ahead by hand: auto-scroll waits a moment
+  box.addEventListener("wheel", hold, { passive: true }); box.addEventListener("pointerdown", hold); box.addEventListener("touchmove", hold, { passive: true });
+  /* subtitle: drag it anywhere; a double tap opens the Lyrics window */
+  let dr = null, lastTap = 0;
+  sub.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return; e.stopPropagation(); e.preventDefault();
+    dr = { x: e.clientX, y: e.clientY, l: parseFloat(sub.style.left) || 0, t: parseFloat(sub.style.top) || 0, pid: e.pointerId, moved: 0 };
+    sub.setPointerCapture(e.pointerId); sub.classList.add("drag");
+  });
+  sub.addEventListener("pointermove", e => {
+    if (!dr || e.pointerId !== dr.pid) return;
+    const dx = (e.clientX - dr.x) / S, dy = (e.clientY - dr.y) / S; dr.moved = Math.max(dr.moved, Math.abs(dx) + Math.abs(dy));
+    pos = { x: (dr.l + dx) / deskW, y: (dr.t + dy + sub.offsetHeight) / deskH }; place();
+  });
+  const up = e => {
+    if (!dr || e.pointerId !== dr.pid) return;
+    const d = dr; dr = null; sub.classList.remove("drag");
+    if (d.moved > 4) { pos = { x: parseFloat(sub.style.left) / deskW, y: (parseFloat(sub.style.top) + sub.offsetHeight) / deskH }; store.set("lyrSub", pos); return; }
+    const now = Date.now(); if (now - lastTap < 400) { lastTap = 0; WM.open("lyrics", true); } else lastTap = now;
+  };
+  sub.addEventListener("pointerup", up); sub.addEventListener("pointercancel", up);
+  function resetPos() { pos = Object.assign({}, SUB0); store.set("lyrSub", pos); place(); toast("가사 자막을 처음 자리로 옮겼어요"); }
+  function sync() { toggles(); if (cfg.lyrics !== "on" && key) { key = ""; song = null; ent = undefined; } paint(); frame(); }
+  function start() {
+    toggles(); paint(); setInterval(frame, 150);
+    addEventListener("resize", () => setTimeout(place, 0));
+    $("#s-subpos").addEventListener("click", resetPos);
+  }
+  return { start, sync, place };
+})();
+
 /* ═════════ boot ═════════ */
 paintIcons();
 if (MINI) {
@@ -1676,6 +1906,8 @@ if (MINI) {
   segBind("#s-motion", "motion");
   segBind("#s-auto", "autoplay");
   segBind("#s-fresh", "fresh", () => Themes.paint());
+  segBind("#s-lyrics", "lyrics", () => Lyrics.sync());
+  segBind("#s-sub", "sub", () => Lyrics.sync());
   const syncQuit = () => { if (HOST && typeof HOST.prefs === "function") HOST.prefs({ closeSpotify: cfg.quitSpotify === "on" }).catch(() => {}); };
   segBind("#s-quit", "quitSpotify", syncQuit); syncQuit(); $("#row-quit").hidden = !HOST;
   Themes.paint();
@@ -1683,14 +1915,14 @@ if (MINI) {
   $("#s-reset").addEventListener("click", () => { WM.reset(); toast("창을 처음 배치로 되돌렸어요"); });
   addEventListener("resize", fit);
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fit(); });
-  Scene.start(); Clock.start(); Player.start(); fit();
+  Scene.start(); Clock.start(); Player.start(); Lyrics.start(); fit();
 }
 </script>
 <script>
 /* phone behaviour on top of the shared page */
 (() => {
   /* one extra window at a time, and the start menu folds away after a pick */
-  const EXTRA = ["timer", "world", "diary", "playlist", "settings", "mini"], open0 = WM.open;
+  const EXTRA = ["timer", "world", "diary", "playlist", "settings", "mini", "lyrics"], open0 = WM.open;
   WM.open = (id, v = true) => { if (v && EXTRA.includes(id)) for (const o of EXTRA) if (o !== id && WM.isOpen(o)) open0(o, false); open0(id, v); };
   document.addEventListener("click", e => { if (e.target.closest("#w-side .mi")) setTimeout(() => { if (WM.isOpen("side")) open0("side", false); }, 0); });
 
