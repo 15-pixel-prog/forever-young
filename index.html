@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.8.3 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.8.4 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1073,7 +1073,8 @@ const PLACES = {
     sky: { x: 380, y: 0, w: 580, h: 230 }, flood: { x: 614, y: 118 },
     anim: "busstop",                                              // the boy nods along while a song plays (assets/sprites/busstop_anim_<phase>.png)
     lamp: { x: 890, y: 206, w: 34, h: 58 },                       // the street lamp in front of the corner shop
-    glow: { x: 613, y: 124, r: { night: 40, sunset: 22 } }       // the floodlight's haze, drawn as pixel dither (not painted into the picture)
+    glow: { x: 613, y: 124, r: { night: 40, sunset: 22 } },
+    windows: [[77, 244, 14, 17], [95, 243, 16, 19], [125, 248, 24, 17], [154, 250, 20, 16], [42, 281, 34, 17], [97, 279, 15, 17]]   // classrooms of the school behind the trees, upstairs then downstairs: each goes dark and comes back now and then (the lobby stays lit)       // the floodlight's haze, drawn as pixel dither (not painted into the picture)
     /* no traffic and no passers-by here: both were tried (v0.8.1-0.8.2) and looked wrong - the cars' single angle on the bend, the walkers' size. stepTraffic / tools/make_traffic.py are kept in case better art comes along */
   },
   records: { ko: "레코드숍", soon: true, theme: "billboard" },
@@ -1120,7 +1121,7 @@ const Scene = (() => {
   }
 
   /* walkers cross at the foot of the steps, between the shop corner and the two boys on the right */
-  let walkers = [], nextWalk = 20, lampPts = [];
+  let walkers = [], nextWalk = 20, lampPts = [], winPts = [], winT = [];
   const KINDS = Object.keys(SPR).filter(k => k.startsWith("walker"));
   function spawnWalk(A) {
     const base = k => k.replace(/b$/, "");                                                        // "walker1b" is walker1 in different clothes
@@ -1197,10 +1198,15 @@ const Scene = (() => {
   let bulbs = [], lavaC = null, screenC = null;
   function scanHome() {
     bulbs = []; lavaC = screenC = null; const P = PLACES[place];
-    lampPts = [];
+    lampPts = []; winPts = (P.windows || []).map(() => []);
     if (P.lamp && cur.complete && cur.naturalWidth) {                      // the street lamp by the shop: its lit pixels, so it can flicker at night
       b.globalAlpha = 1; b.drawImage(cur, 0, 0); const v = P.lamp; let d; try { d = b.getImageData(v.x, v.y, v.w, v.h).data; } catch { d = null; }
       if (d) for (let i = 0; i < v.w * v.h; i++) { const r = d[i * 4], g = d[i * 4 + 1], bl = d[i * 4 + 2]; if (r + g + bl > 420 && r > bl + 30) lampPts.push([v.x + i % v.w, v.y + (i / v.w | 0)]); }
+    }
+    if (P.windows && cur.complete && cur.naturalWidth) {                   // the lit panes of each classroom
+      b.globalAlpha = 1; b.drawImage(cur, 0, 0);
+      P.windows.forEach((v, n) => { let d; try { d = b.getImageData(v[0], v[1], v[2], v[3]).data; } catch { return; }
+        for (let i = 0; i < v[2] * v[3]; i++) { const r = d[i * 4], g = d[i * 4 + 1], bl = d[i * 4 + 2]; if (r > 170 && g > 105 && r > bl + 70) winPts[n].push([v[0] + i % v[2], v[1] + (i / v[2] | 0)]); } });
     }
     if (!P.lights || !cur.complete || !cur.naturalWidth) return;
     b.globalAlpha = 1; b.drawImage(cur, 0, 0);
@@ -1418,6 +1424,12 @@ const Scene = (() => {
     if (P.lamp && motion && !fading && lampPts.length && (phaseName === "night" || phaseName === "sunset")) {   // the lamp stutters now and then
       const k = frame % 173; if (k === 7 || k === 9 || k === 10 || (frame % 521) < 5) { b.fillStyle = "rgba(10,14,36,.72)"; for (const [x, y] of lampPts) b.fillRect(x, y, 1, 1); } }
 
+    if (P.windows && !fading && (phaseName === "night" || phaseName === "sunset")) {              // a classroom light goes off for a while, then back on
+      b.fillStyle = phaseName === "night" ? "#16233f" : "#2c3a5c";
+      winPts.forEach((pts, n) => { const w = winT[n] || (winT[n] = { on: true, t: 300 + Math.floor(Math.random() * 1500) });       // lit 25 s – 2.5 min, dark 20 – 70 s
+        if (motion && --w.t <= 0) { w.on = !w.on; w.t = w.on ? 480 + Math.floor(Math.random() * 1320) : 240 + Math.floor(Math.random() * 600); }
+        if (!w.on) for (const [x, y] of pts) b.fillRect(x, y, 1, 1); });
+    }
     if (P.glow && !fading && P.glow.r[phaseName]) { const g = glowMap(P.glow.r[phaseName]); b.drawImage(g, P.glow.x - g.width / 2, P.glow.y - g.height / 2); }
 
     /* people: far walkers → the boys baked into the plate → the skater up front */
@@ -1482,7 +1494,7 @@ const Scene = (() => {
   let last = 0;
   function loop(ms) { requestAnimationFrame(loop); if (document.hidden || ms - last < 82) return; last = ms; if (frame % 120 === 0) sync(); draw(); }
   function start() { sync(); requestAnimationFrame(loop); setInterval(sync, 20000); }
-  return { start, resize, sync, setPlace, get place() { return place; }, get phase() { return phaseName; }, setPlaying(v) { playing = v; }, thumb: p => `assets/scenes/${p}_thumb.png`, spawnTraffic(k) { traffic = { k, u: 0, v: 12, st: k === 'bus' ? 'in' : 'go', wait: 0 }; sheet('traffic_' + k); }, get dbg() { return { traffic, lamp: lampPts.length, walkers: walkers.length, anim: Object.keys(animT) }; } };
+  return { start, resize, sync, setPlace, get place() { return place; }, get phase() { return phaseName; }, setPlaying(v) { playing = v; }, thumb: p => `assets/scenes/${p}_thumb.png`, spawnTraffic(k) { traffic = { k, u: 0, v: 12, st: k === 'bus' ? 'in' : 'go', wait: 0 }; sheet('traffic_' + k); }, get dbg() { return { win: winPts.map(p => p.length), winT, traffic, lamp: lampPts.length, walkers: walkers.length, anim: Object.keys(animT) }; } };
 })();
 
 /* ═════════ clock + weather ═════════ */
