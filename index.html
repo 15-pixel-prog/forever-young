@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.9.0 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.9.1 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1066,7 +1066,7 @@ const PLACES = {
     links: [{ act: "toggle", zone: [387, 132, 209, 160], label: "재생 / 일시정지" }, { to: "home", zone: [0, 478, 960, 62], label: "의자에서 일어나기" }],
     lights: { y0: 0, y1: 60 },
     monitor: { x: 386, y: 132, w: 210, h: 160 },                 // the CRT's glass: a little music player with the lyric line being sung (mask: desk_screen.png)
-    lavaBig: { top: [776, 226, 5], bottom: [776, 380, 26] }      // the lava lamp's glass, a cone: [centre x, y, half width]
+    lavaBig: { x: 742, y: 238, top: [776, 249, 11], bottom: [777, 340, 25] }   // the lava lamp's red liquid: mask desk_lava.png sits at x, y; inside it roughly a cone [centre x, y, half width]
   },
   /* the rest of town; each place has its own playlist. the bus stop sits between the school and the skatepark */
   busstop: {
@@ -1281,18 +1281,22 @@ const Scene = (() => {
     b.restore();
   }
   /* ── desk view: the CRT shows a little old-style music player (title, bars, progress, the lyric line being sung); the lava lamp's blobs drift ── */
-  let monC = null, monBars = [], monPeak = [];
+  let monC = null, lavaCv = null, monBars = [], monPeak = [];
   function drawDesk(P, t, live) {
-    /* lava lamp (lit at sunset and at night only) */
-    if (P.lavaBig && live && (phaseName === "night" || phaseName === "sunset")) { const [cx, y0, w0] = P.lavaBig.top, [, y1, w1] = P.lavaBig.bottom;
+    /* lava lamp (lit at sunset and at night only): blobs drift inside the red liquid - desk_lava.png is its exact shape, so nothing spills onto the silver cap and base */
+    const lm = mask("desk_lava");
+    if (P.lavaBig && (phaseName === "night" || phaseName === "sunset") && lm.complete && lm.naturalWidth) { const U = P.lavaBig, [cx, y0, w0] = U.top, [, y1, w1] = U.bottom;
+      if (!lavaCv) { lavaCv = document.createElement("canvas"); lavaCv.width = lm.naturalWidth; lavaCv.height = lm.naturalHeight; }
+      const g = lavaCv.getContext("2d"); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, lavaCv.width, lavaCv.height);
       const half = y => w0 + (w1 - w0) * (y - y0) / (y1 - y0);
-      for (let i = 0; i < 5; i++) {
-        const k = (Math.sin(t * (0.05 + i * 0.011) + i * 2.4) * 0.5 + 0.5), y = y0 + 14 + k * (y1 - y0 - 30), r = 5 + (i * 7 % 5) + Math.round(k * 4), x = cx + Math.sin(t * 0.21 + i * 1.7) * (half(y) - r - 3) * 0.6;
-        for (let dy = -r; dy <= r; dy++) { const yy = Math.round(y) + dy; if (yy < y0 + 4 || yy > y1 - 2) continue;
-          const dx = Math.round(Math.sqrt(r * r - dy * dy) * 1.05), lim = half(yy) - 3, a = Math.max(Math.round(x) - dx, Math.ceil(cx - lim)), c = Math.min(Math.round(x) + dx, Math.floor(cx + lim)); if (c <= a) continue;
-          b.fillStyle = "#f4586a"; b.fillRect(a, yy, c - a, 1);
-          if (Math.abs(dy) < r - 1 && c - a > 4) { b.fillStyle = dy < -r / 3 ? "#ffd9cf" : "#ffb3a8"; b.fillRect(a + 1, yy, c - a - 2, 1); } }
+      for (let i = 0; i < 4; i++) {
+        const k = Math.sin(t * (0.05 + i * 0.011) + i * 2.4) * 0.5 + 0.5, r = 4 + (i * 7 % 4) + Math.round(k * 3), y = y0 + r + k * (y1 - y0 - 2 * r), x = cx + Math.sin(t * 0.21 + i * 1.7) * Math.max(0, half(y) - r - 2) * 0.7;
+        for (let dy = -r; dy <= r; dy++) { const dx = Math.round(Math.sqrt(r * r - dy * dy) * 1.05), a = Math.round(x) - dx - U.x, yy = Math.round(y) + dy - U.y; if (dx < 1) continue;
+          g.fillStyle = "#f4586a"; g.fillRect(a, yy, dx * 2, 1);
+          if (Math.abs(dy) < r - 1 && dx > 2) { g.fillStyle = dy < -r / 3 ? "#ffd9cf" : "#ffb3a8"; g.fillRect(a + 1, yy, dx * 2 - 2, 1); } }
       }
+      g.globalCompositeOperation = "destination-in"; g.drawImage(lm, 0, 0); g.globalCompositeOperation = "source-over";
+      b.drawImage(lavaCv, U.x, U.y);
     }
     /* the monitor */
     const v = P.monitor, W = v.w, H = v.h, glass = mask("desk_screen"); if (!glass.complete || !glass.naturalWidth) return;
