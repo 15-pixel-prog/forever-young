@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.8.4 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.8.5 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1074,6 +1074,7 @@ const PLACES = {
     anim: "busstop",                                              // the boy nods along while a song plays (assets/sprites/busstop_anim_<phase>.png)
     lamp: { x: 890, y: 206, w: 34, h: 58 },                       // the street lamp in front of the corner shop
     glow: { x: 613, y: 124, r: { night: 40, sunset: 22 } },
+    puddle: { x: 622, y: 447, tilt: -0.3, blobs: [[0, 0, 38, 6], [-30, 2, 22, 5], [27, -1, 24, 4], [-50, 4, 13, 3], [6, 5, 27, 4], [47, 0, 11, 3], [-14, -4, 12, 3]] },   // by the kerb: ellipses [dx, dy, rx, ry], sheared along the road
     windows: [[77, 244, 14, 17], [95, 243, 16, 19], [125, 248, 24, 17], [154, 250, 20, 16], [42, 281, 34, 17], [97, 279, 15, 17]]   // classrooms of the school behind the trees, upstairs then downstairs: each goes dark and comes back now and then (the lobby stays lit)       // the floodlight's haze, drawn as pixel dither (not painted into the picture)
     /* no traffic and no passers-by here: both were tried (v0.8.1-0.8.2) and looked wrong - the cars' single angle on the bend, the walkers' size. stepTraffic / tools/make_traffic.py are kept in case better art comes along */
   },
@@ -1272,6 +1273,46 @@ const Scene = (() => {
     plateOver("home_front", fading);
     b.restore();
   }
+  /* ── bus stop: a puddle by the kerb that mirrors the sky; a ring spreads across it now and then ── */
+  const PUD = { morning: ["#7f95b4", "#f2d8c6", "#5c6f8e"], day: ["#6d8fb6", "#dcebf8", "#44597a"], sunset: ["#6a5377", "#f0a45c", "#463a5c"], night: ["#24386c", "#7f9bd6", "#101c38"] };   // water, glint, rim
+  let pud = null, rings = [], nextRing = 30;
+  function puddleMask(U) {
+    if (pud && pud.U === U) return pud;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [dx, dy, rx, ry] of U.blobs) { x0 = Math.min(x0, dx - rx); x1 = Math.max(x1, dx + rx); }
+    const w = x1 - x0 + 1, sh = x => Math.round(x * U.tilt), inside = (x, y) => U.blobs.some(([dx, dy, rx, ry]) => { const yy = y - sh(x); return ((x - dx) / rx) ** 2 + ((yy - dy) / ry) ** 2 <= 1; });
+    const cells = [];
+    for (let x = x0; x <= x1; x++) for (let y = -40; y <= 40; y++) if (inside(x, y)) { cells.push([x, y]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const set = new Set(cells.map(c => c[0] + "," + c[1]));
+    return pud = { U, cells, set, has: (x, y) => set.has(x + "," + y), still: {} };
+  }
+  function drawPuddle(U, live) {
+    const M = puddleMask(U), C = PUD[phaseName] || PUD.day;
+    if (!M.still[phaseName]) {                                   // the still water, drawn once per time of day
+      const c = document.createElement("canvas"); c.width = 200; c.height = 100; const g = c.getContext("2d"), ox = 100, oy = 50;
+      for (const [x, y] of M.cells) {
+        const edge = !M.has(x, y - 1) || !M.has(x, y + 1) || !M.has(x - 1, y) || !M.has(x + 1, y), top = !M.has(x, y - 1) || !M.has(x, y - 2);
+        g.fillStyle = edge || top ? C[2] : C[0]; g.globalAlpha = edge ? 0.6 : 0.84; g.fillRect(ox + x, oy + y, 1, 1);   // a dark wet rim, deeper along the far side
+      }
+      g.globalAlpha = 0.8; g.fillStyle = C[1];                   // a few short glints
+      for (const [gx, gy, gl] of [[-30, 3, 9], [-6, 0, 14], [14, -5, 8], [26, -8, 11], [-16, 5, 6]]) for (let i = 0; i < gl; i++) { const x = gx + i, y = gy + Math.round(x * U.tilt) - Math.round(gx * U.tilt) + Math.round(gx * U.tilt); if (M.has(x, y) && M.has(x, y - 1)) g.fillRect(ox + x, oy + y, 1, 1); }
+      M.still[phaseName] = c;
+    }
+    b.drawImage(M.still[phaseName], U.x - 100, U.y - 50);
+    if (!live) return;
+    if (--nextRing <= 0) {                                       // a drop: every 3–14 s, sometimes a second one right after
+      const c = M.cells[Math.floor(Math.random() * M.cells.length)]; rings.push({ x: c[0], y: c[1], r: 1 });
+      nextRing = Math.random() < 0.25 ? 6 + Math.floor(Math.random() * 8) : 36 + Math.floor(Math.random() * 130);
+    }
+    b.fillStyle = C[1];
+    for (const r of rings) {
+      r.r += 0.55; const a = 1 - r.r / 22; if (a <= 0) continue;
+      b.globalAlpha = a * 0.9; const n = Math.max(10, Math.round(r.r * 5));
+      for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, x = Math.round(r.x + Math.cos(t) * r.r), y = Math.round(r.y + Math.sin(t) * r.r * 0.3 + (x - r.x) * U.tilt);
+        if (M.has(x, y)) b.fillRect(U.x + x, U.y + y, 1, 1); }
+    }
+    b.globalAlpha = 1; rings = rings.filter(r => r.r < 22);
+  }
   /* ── bus stop: the floodlight's haze as ordered dither, so it stays pixel art ── */
   const glows = {};
   function glowMap(R) {
@@ -1424,6 +1465,7 @@ const Scene = (() => {
     if (P.lamp && motion && !fading && lampPts.length && (phaseName === "night" || phaseName === "sunset")) {   // the lamp stutters now and then
       const k = frame % 173; if (k === 7 || k === 9 || k === 10 || (frame % 521) < 5) { b.fillStyle = "rgba(10,14,36,.72)"; for (const [x, y] of lampPts) b.fillRect(x, y, 1, 1); } }
 
+    if (P.puddle && !fading) drawPuddle(P.puddle, motion);
     if (P.windows && !fading && (phaseName === "night" || phaseName === "sunset")) {              // a classroom light goes off for a while, then back on
       b.fillStyle = phaseName === "night" ? "#16233f" : "#2c3a5c";
       winPts.forEach((pts, n) => { const w = winT[n] || (winT[n] = { on: true, t: 300 + Math.floor(Math.random() * 1500) });       // lit 25 s – 2.5 min, dark 20 – 70 s
@@ -1494,7 +1536,7 @@ const Scene = (() => {
   let last = 0;
   function loop(ms) { requestAnimationFrame(loop); if (document.hidden || ms - last < 82) return; last = ms; if (frame % 120 === 0) sync(); draw(); }
   function start() { sync(); requestAnimationFrame(loop); setInterval(sync, 20000); }
-  return { start, resize, sync, setPlace, get place() { return place; }, get phase() { return phaseName; }, setPlaying(v) { playing = v; }, thumb: p => `assets/scenes/${p}_thumb.png`, spawnTraffic(k) { traffic = { k, u: 0, v: 12, st: k === 'bus' ? 'in' : 'go', wait: 0 }; sheet('traffic_' + k); }, get dbg() { return { win: winPts.map(p => p.length), winT, traffic, lamp: lampPts.length, walkers: walkers.length, anim: Object.keys(animT) }; } };
+  return { start, resize, sync, setPlace, get place() { return place; }, get phase() { return phaseName; }, setPlaying(v) { playing = v; }, thumb: p => `assets/scenes/${p}_thumb.png`, spawnTraffic(k) { traffic = { k, u: 0, v: 12, st: k === 'bus' ? 'in' : 'go', wait: 0 }; sheet('traffic_' + k); }, drop() { nextRing = 0; }, get dbg() { return { win: winPts.map(p => p.length), winT, traffic, lamp: lampPts.length, walkers: walkers.length, anim: Object.keys(animT) }; } };
 })();
 
 /* ═════════ clock + weather ═════════ */
