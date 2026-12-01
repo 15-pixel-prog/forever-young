@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.8.2 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.8.3 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1071,11 +1071,10 @@ const PLACES = {
     leaves: [{ x: 0, y: 20, w: 420, h: 200, n: 7 }, { x: 600, y: 160, w: 160, h: 80, n: 2 }],
     notes: { x: 352, y: 278 },                                    // from the boy on the bench (earbuds)
     sky: { x: 380, y: 0, w: 580, h: 230 }, flood: { x: 614, y: 118 },
-    occ: true, walk: { x0: -10, x1: 196, y: 412 },                // people pass on the left sidewalk, behind the bush and the tree
     anim: "busstop",                                              // the boy nods along while a song plays (assets/sprites/busstop_anim_<phase>.png)
     lamp: { x: 890, y: 206, w: 34, h: 58 },                       // the street lamp in front of the corner shop
-    glow: { x: 613, y: 124, r: { night: 40, sunset: 22 } },       // the floodlight's haze, drawn as pixel dither (not painted into the picture)
-    road: { path: [[1010, 340], [905, 339], [856, 347], [870, 386], [834, 438], [749, 481], [-280, 918]], stop: 5, horizon: 300, y1: 481 }   // the lane by the kerb, far end first: in past the shop, left round the bend by the newspaper box, then down toward the viewer; vehicles are full size at point `stop`
+    glow: { x: 613, y: 124, r: { night: 40, sunset: 22 } }       // the floodlight's haze, drawn as pixel dither (not painted into the picture)
+    /* no traffic and no passers-by here: both were tried (v0.8.1-0.8.2) and looked wrong - the cars' single angle on the bend, the walkers' size. stepTraffic / tools/make_traffic.py are kept in case better art comes along */
   },
   records: { ko: "레코드숍", soon: true, theme: "billboard" },
   skate: { ko: "스케이트파크", soon: true, theme: "street-culture" }, beach: { ko: "해변", soon: true, theme: "endless-summer" }
