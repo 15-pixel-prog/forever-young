@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.8.6 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.9.0 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1051,7 +1051,7 @@ const PLACES = {
   },
   home: {
     ko: "집", caption: "My Room · Koreatown", phases: ["morning", "day", "sunset", "night"], theme: "forever-mix",
-    links: [{ to: "busstop", zone: [398, 94, 236, 197], label: "버스 타러 나가기" }],            // the window
+    links: [{ to: "busstop", zone: [398, 94, 236, 197], label: "버스 타러 나가기" }, { to: "desk", zone: [166, 216, 104, 104], label: "컴퓨터 앞에 앉기" }],   // the window, the computer
     notes: { x: 690, y: 262 },
     sky: { x: 396, y: 92, w: 240, h: 70 },
     lights: { y0: 0, y1: 72 },                                   // the string of bulbs along the top of the walls
@@ -1060,6 +1060,13 @@ const PLACES = {
     neon: { x: 588, y: 187, w: 43, h: 21 },
     street: { clip: { x: 398, y: 94, w: 237, h: 198 }, x0: 384, x1: 648, walkY: 279 },   // outside the window: far sidewalk and near lane
     anim: "home"                                                 // looping cut-outs: boy, cat, gecko (assets/sprites/home_anim_<phase>.png)
+  },
+  desk: {                                                        // the same room from the desk chair: a view inside `home`, not a place on the map (no playlist of its own)
+    ko: "책상", of: "home", caption: "My Desk · Koreatown", phases: ["morning", "day", "sunset", "night"],
+    links: [{ act: "toggle", zone: [387, 132, 209, 160], label: "재생 / 일시정지" }, { to: "home", zone: [0, 478, 960, 62], label: "의자에서 일어나기" }],
+    lights: { y0: 0, y1: 60 },
+    monitor: { x: 386, y: 132, w: 210, h: 160 },                 // the CRT's glass: a little music player with the lyric line being sung (mask: desk_screen.png)
+    lavaBig: { top: [776, 226, 5], bottom: [776, 380, 26] }      // the lava lamp's glass, a cone: [centre x, y, half width]
   },
   /* the rest of town; each place has its own playlist. the bus stop sits between the school and the skatepark */
   busstop: {
@@ -1273,6 +1280,56 @@ const Scene = (() => {
     plateOver("home_front", fading);
     b.restore();
   }
+  /* ── desk view: the CRT shows a little old-style music player (title, bars, progress, the lyric line being sung); the lava lamp's blobs drift ── */
+  let monC = null, monBars = [], monPeak = [];
+  function drawDesk(P, t, live) {
+    /* lava lamp (lit at sunset and at night only) */
+    if (P.lavaBig && live && (phaseName === "night" || phaseName === "sunset")) { const [cx, y0, w0] = P.lavaBig.top, [, y1, w1] = P.lavaBig.bottom;
+      const half = y => w0 + (w1 - w0) * (y - y0) / (y1 - y0);
+      for (let i = 0; i < 5; i++) {
+        const k = (Math.sin(t * (0.05 + i * 0.011) + i * 2.4) * 0.5 + 0.5), y = y0 + 14 + k * (y1 - y0 - 30), r = 5 + (i * 7 % 5) + Math.round(k * 4), x = cx + Math.sin(t * 0.21 + i * 1.7) * (half(y) - r - 3) * 0.6;
+        for (let dy = -r; dy <= r; dy++) { const yy = Math.round(y) + dy; if (yy < y0 + 4 || yy > y1 - 2) continue;
+          const dx = Math.round(Math.sqrt(r * r - dy * dy) * 1.05), lim = half(yy) - 3, a = Math.max(Math.round(x) - dx, Math.ceil(cx - lim)), c = Math.min(Math.round(x) + dx, Math.floor(cx + lim)); if (c <= a) continue;
+          b.fillStyle = "#f4586a"; b.fillRect(a, yy, c - a, 1);
+          if (Math.abs(dy) < r - 1 && c - a > 4) { b.fillStyle = dy < -r / 3 ? "#ffd9cf" : "#ffb3a8"; b.fillRect(a + 1, yy, c - a - 2, 1); } }
+      }
+    }
+    /* the monitor */
+    const v = P.monitor, W = v.w, H = v.h, glass = mask("desk_screen"); if (!glass.complete || !glass.naturalWidth) return;
+    if (!monC) { monC = document.createElement("canvas"); monC.width = W; monC.height = H; }
+    const m = monC.getContext("2d"), S0 = Player.state, on = !!S0.playing, L = 11, R = W - 11, IW = R - L;
+    m.globalCompositeOperation = "source-over"; m.globalAlpha = 1; m.textBaseline = "alphabetic"; m.textAlign = "left";
+    m.fillStyle = "#0a1330"; m.fillRect(0, 0, W, H);
+    m.fillStyle = "#1c3f78"; m.fillRect(L, 9, IW, 12); m.fillStyle = "#2a59a3"; m.fillRect(L, 9, IW, 1);                    // title bar
+    m.font = "8px Silkscreen"; m.fillStyle = "#eaf6ff"; m.fillText("FY PLAYER", L + 4, 18);
+    m.fillStyle = on ? "#63e6f7" : "#ffe07a"; m.textAlign = "right"; m.fillText(on ? "PLAY" : "PAUSE", R - 4, 18); m.textAlign = "left";
+    const fit = (txt, font, y, col) => { m.font = font; m.fillStyle = col; const w = m.measureText(txt).width;               // one line; scrolls when it is too long
+      if (w <= IW) { m.fillText(txt, L + Math.round((IW - w) / 2), y); return; }
+      m.save(); m.beginPath(); m.rect(L, y - 12, IW, 16); m.clip(); const span = w + 36, o = Math.round((t * 16) % span); m.fillText(txt, L - o, y); m.fillText(txt, L - o + span, y); m.restore(); };
+    fit(S0.title || "—", "700 11px Galmuri11", 36, "#ffffff");
+    fit(S0.artist || "", "11px Galmuri11", 49, "#9fb2cb");
+    const N = 21, top = 58, base = 96;                                                                                     // spectrum bars (made up from the clock, not from the sound)
+    for (let i = 0; i < N; i++) {
+      const want = on ? Math.max(1, Math.round((0.2 + 0.8 * Math.abs(Math.sin(t * (2.1 + (i * 13 % 7) * 0.33) + i * 1.3) * Math.sin(t * 0.9 + i * 0.55))) * 9 * (1 - Math.abs(i - 8) / 26))) : 1;
+      if (live) { monBars[i] = (monBars[i] || 1) + Math.sign(want - (monBars[i] || 1)); monPeak[i] = Math.max((monPeak[i] || 1) - 0.25, monBars[i]); }
+      const n = monBars[i] || 1, x = L + i * 9;
+      for (let k = 0; k < n; k++) { m.fillStyle = k >= 7 ? "#ff6fa5" : k >= 5 ? "#ffe07a" : "#36d9ef"; m.fillRect(x, base - 3 - k * 4, 7, 3); }
+      m.fillStyle = "#eaf6ff"; m.fillRect(x, base - 3 - Math.round(monPeak[i] || 1) * 4, 7, 1);
+    }
+    const dur = S0.duration || 0, pos = clamp(S0.position || 0, 0, dur || 0), mmss = q => Math.floor(q / 60) + ":" + String(Math.floor(q % 60)).padStart(2, "0");
+    m.fillStyle = "#233a5e"; m.fillRect(L, 103, IW, 4); m.fillStyle = "#36d9ef"; const pw = dur ? Math.round(IW * pos / dur) : 0; m.fillRect(L, 103, pw, 4); m.fillStyle = "#ffffff"; m.fillRect(L + clamp(pw - 1, 0, IW - 3), 101, 3, 8);
+    m.font = "8px Silkscreen"; m.fillStyle = "#9fb2cb"; m.fillText(mmss(pos), L, 118); m.textAlign = "right"; m.fillText(dur ? mmss(dur) : "-:--", R, 118); m.textAlign = "left";
+    m.fillStyle = "#101d40"; m.fillRect(L, 123, IW, 28); m.fillStyle = "#40597f"; m.fillRect(L, 123, IW, 1); m.fillRect(L, 150, IW, 1);      // the lyric line
+    const line = typeof Lyrics !== "undefined" && Lyrics.now ? Lyrics.now : "";
+    m.font = "11px Galmuri11";
+    if (line) { const rows = [""]; for (const ch of line) { const last = rows[rows.length - 1]; if (m.measureText(last + ch).width > IW - 8 && rows.length < 2) rows.push(ch.trim()); else rows[rows.length - 1] = last + ch; }
+      while (m.measureText(rows[rows.length - 1]).width > IW - 8) rows[rows.length - 1] = rows[rows.length - 1].slice(0, -2) + "…";
+      m.fillStyle = "#63e6f7"; rows.forEach((r, i) => m.fillText(r, L + Math.round((IW - m.measureText(r).width) / 2), (rows.length > 1 ? 135 : 141) + i * 12)); }
+    else { m.fillStyle = "#4d6487"; const n = on ? Math.floor(t * 1.5) % 4 : 0, d = "♪ " + "· ".repeat(n).trim(); m.fillText(d, L + Math.round((IW - m.measureText(d).width) / 2), 141); }
+    m.fillStyle = "rgba(0,0,0,.14)"; for (let y = 0; y < H; y += 2) m.fillRect(0, y, W, 1);                                   // scan lines
+    m.globalCompositeOperation = "destination-in"; m.drawImage(glass, 0, 0); m.globalCompositeOperation = "source-over";   // only on the glass
+    b.drawImage(monC, v.x, v.y);
+  }
   /* ── bus stop: a puddle by the kerb that mirrors the sky; a ring spreads across it now and then ── */
   const PUD = { morning: ["#7f95b4", "#f2d8c6", "#5c6f8e"], day: ["#6d8fb6", "#dcebf8", "#44597a"], sunset: ["#6a5377", "#f0a45c", "#463a5c"], night: ["#24386c", "#7f9bd6", "#101c38"] };   // water, glint, rim
   let pud = null, rings = [], nextRing = 30;
@@ -1461,6 +1518,7 @@ const Scene = (() => {
 
     if (P.street) stepStreet(P.street, motion, fading);
     if (P.lights && motion && !fading) drawHome(P, t, true);
+    if (P.monitor && !fading) drawDesk(P, t, motion);
     if (P.anim && !fading) drawAnims(P.anim, motion);
     if (P.lamp && motion && !fading && lampPts.length && (phaseName === "night" || phaseName === "sunset")) {   // the lamp stutters now and then
       const k = frame % 173; if (k === 7 || k === 9 || k === 10 || (frame % 521) < 5) { b.fillStyle = "rgba(10,14,36,.72)"; for (const [x, y] of lampPts) b.fillRect(x, y, 1, 1); } }
@@ -1734,17 +1792,19 @@ function travel(p) {
   const P = PLACES[p]; if (!P) return false;
   if (P.soon) { toast(`${P.ko} · 아직 공사 중이에요`); return false; }
   if (Scene.place === p) return true;
+  const from = Scene.place, inside = P.of === from || PLACES[from].of === p;      // sitting down at the desk and getting up again is the same place: the music stays
   if (!Scene.setPlace(p)) return false;
-  placeMusic(); return true;
+  if (!inside) placeMusic(); return true;
 }
 /* ═════════ world map ═════════ */
 const World = (() => {
   const PINS = { records: [12.2, 51.2], school: [25.6, 29.8], skate: [54.7, 33.8], busstop: [62.5, 52.1], home: [57.6, 14.5], beach: [68.4, 81.5] };   // % of the map picture
   const box = $("#map"), bar = $("#mapbar");
   const label = p => `${PLACES[p].ko} · ♪ ${(PLACES[p].theme || "").replace(/-/g, " ").toUpperCase()}${PLACES[p].soon ? " · 공사 중" : ""}`;
-  const here = () => { bar.textContent = "지금 있는 곳 · " + label(Scene.place); };
+  const at = () => PLACES[Scene.place].of || Scene.place;
+  const here = () => { bar.textContent = "지금 있는 곳 · " + label(at()); };
   function paint() {
-    box.innerHTML = Object.keys(PINS).map(p => { const P = PLACES[p], on = Scene.place === p;
+    box.innerHTML = Object.keys(PINS).map(p => { const P = PLACES[p], on = at() === p;
       return `<button class="pin${P.soon ? " soon" : ""}${on ? " on" : ""}" data-place="${p}" style="left:${PINS[p][0]}%;top:${PINS[p][1]}%"><i>${on ? "★ " : ""}${P.ko}</i><u></u></button>`; }).join("");
     here();
   }
@@ -1761,8 +1821,8 @@ window.Hots = (() => {
   const links = () => PLACES[Scene.place].links || [];
   const touch = () => window.FY_TOUCH != null ? window.FY_TOUCH : matchMedia("(hover: none)").matches;
   function paint() {
-    box.innerHTML = links().map((l, i) => { const P = PLACES[l.to];
-      return `<button class="hot${P.soon ? " soon" : ""}" data-go="${l.to}" data-i="${i}" aria-label="${P.ko}(으)로 가기"><span class="tag">${l.label || P.ko}${P.soon ? " · 공사 중" : ""}${l.arrow || ""}</span></button>`; }).join("");
+    box.innerHTML = links().map((l, i) => { const P = l.to ? PLACES[l.to] : { ko: l.label };
+      return `<button class="hot${P.soon ? " soon" : ""}" data-go="${l.to || ""}" data-act="${l.act || ""}" data-i="${i}" aria-label="${l.to ? P.ko + "(으)로 가기" : l.label}"><span class="tag">${l.label || P.ko}${P.soon ? " · 공사 중" : ""}${l.arrow || ""}</span></button>`; }).join("");
     place();
   }
   function place() {
@@ -1776,6 +1836,7 @@ window.Hots = (() => {
   function hint() { hide(); for (const b of box.children) b.classList.add("show"); timer = setTimeout(hide, 2600); }
   function tap(b) {
     const now = performance.now(); if (now - last < 350) return; last = now;
+    if (b.dataset.act) { const c = document.querySelector(`[data-cmd="${b.dataset.act}"]`); if (c) c.click(); if (touch()) { hide(); b.classList.add("show"); timer = setTimeout(hide, 1200); } return; }   // a spot that does something right here (the monitor: play / pause)
     if (!touch() || b.classList.contains("show")) { hide(); travel(b.dataset.go); return; }
     hide(); b.classList.add("show"); timer = setTimeout(hide, 3000);
   }
@@ -1857,7 +1918,7 @@ const Lyrics = (() => {
   const sub = $("#lyr-sub"), A = $(".a", sub), B = $(".b", sub), box = $("#lyr-lines"), head = $("#lyr-head"), stat = $("#lyr-stat"), offEl = $("#lyr-off"), subBtn = $("#lyr-subbtn");
   const SUB0 = { x: 0.5, y: 0.58 };                       // where the subtitle sits until it is dragged: its centre and its bottom edge, as shares of the screen
   let pos = Object.assign({}, SUB0, store.get("lyrSub", {}));
-  let cache = null, key = "", song = null, ent, lines = null, idx = -2, waitUntil = 0, retryAt = 0, holdScroll = 0, wasOpen = false, lastA = null, lastB = null;
+  let cache = null, key = "", song = null, ent, lines = null, idx = -2, waitUntil = 0, retryAt = 0, holdScroll = 0, wasOpen = false, lastA = null, lastB = null, nowLine = "";
   const C = () => cache || (cache = store.get("lyr", {}));
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9가-힣ㄱ-ㆎ぀-ヿ一-鿿]+/g, " ").trim();
@@ -1989,7 +2050,7 @@ const Lyrics = (() => {
     if (ent === "error" && now >= retryAt) ent = undefined;
     if (ent === undefined && now >= waitUntil) load(k);
     const open = WM.isOpen("lyrics");
-    if (!lines || !lines.length) { setSub("", ""); wasOpen = open; return; }
+    if (!lines || !lines.length) { nowLine = ""; setSub("", ""); wasOpen = open; return; }
     const t = s.position * 1000 + (ent.o || 0) + 150;      // a little ahead, so the line is up as it is sung
     let i = -1; while (i + 1 < lines.length && lines[i + 1][0] <= t) i++;
     if (i !== idx || (open && !wasOpen)) { mark(i, i === idx || idx === -2); idx = i; }
@@ -1998,7 +2059,7 @@ const Lyrics = (() => {
     if (a && i === lines.length - 1 && t - lines[i][0] > 8000) a = "";
     let n = i + 1; while (n < lines.length && !lines[n][1]) n++;
     const b = n < lines.length && (a || lines[n][0] - t < 5000) ? lines[n][1] : "";
-    setSub(a, b, !s.playing);
+    nowLine = a; setSub(a, b, !s.playing);
   }
   /* window */
   $("#w-lyrics").addEventListener("click", e => {
@@ -2034,7 +2095,7 @@ const Lyrics = (() => {
     addEventListener("resize", () => setTimeout(place, 0));
     $("#s-subpos").addEventListener("click", resetPos);
   }
-  return { start, sync, place };
+  return { start, sync, place, get now() { return cfg.lyrics === "on" ? nowLine : ""; } };
 })();
 
 /* ═════════ boot ═════════ */
