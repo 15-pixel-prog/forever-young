@@ -352,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.7.1 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.8.0 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1061,8 +1061,18 @@ const PLACES = {
     street: { clip: { x: 398, y: 94, w: 237, h: 198 }, x0: 384, x1: 648, walkY: 279 },   // outside the window: far sidewalk and near lane
     anim: "home"                                                 // looping cut-outs: boy, cat, gecko (assets/sprites/home_anim_<phase>.png)
   },
-  /* the rest of town, in walking order from the school; each place has its own playlist */
-  records: { ko: "레코드숍", soon: true, theme: "billboard" }, busstop: { ko: "버스정류장", soon: true, theme: "memory-lane" },
+  /* the rest of town; each place has its own playlist. the bus stop sits between the school and the skatepark */
+  busstop: {
+    ko: "버스정류장", caption: "Bus Stop · Memory Lane", phases: ["morning", "day", "sunset", "night"], theme: "memory-lane",
+    links: [                                                      // the route sign: top plate rides home, lower plates ride to the beach
+      { to: "home", zone: [498, 172, 54, 30], label: "집 가는 버스" }, { to: "beach", zone: [498, 202, 54, 46], label: "해변 가는 버스" },
+      { to: "school", zone: [0, 290, 118, 130], label: "학교로 걸어가기", arrow: " ◀" },      // the sidewalk back past the trees
+      { to: "skate", zone: [556, 262, 170, 100] }],                                              // the ramp behind the fence
+    leaves: [{ x: 0, y: 20, w: 420, h: 200, n: 7 }, { x: 600, y: 160, w: 160, h: 80, n: 2 }],
+    notes: { x: 330, y: 372 },                                    // over the bench
+    sky: { x: 380, y: 0, w: 580, h: 230 }, flood: { x: 614, y: 118 }
+  },
+  records: { ko: "레코드숍", soon: true, theme: "billboard" },
   skate: { ko: "스케이트파크", soon: true, theme: "street-culture" }, beach: { ko: "해변", soon: true, theme: "endless-summer" }
 };
 function phaseOf(d = new Date()) {
