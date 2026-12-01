@@ -172,24 +172,26 @@ input.num{width:70px;height:32px;border:2px solid var(--edge);border-radius:6px;
 #ui.hide-ui #hots{display:none}
 /* lyrics: a subtitle over the scene (stays when the windows are hidden) and the Lyrics window */
 #lyr-sub{position:absolute;transform:translateX(-50%);width:max-content;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  padding:4px 12px;border:2px dashed transparent;border-radius:8px;transition:opacity .25s}
+  padding:4px 12px;border:2px dashed transparent;border-radius:8px;transition:opacity .45s ease,border-color .2s}
+#lyr-sub.off{opacity:0}
 #lyr-sub:hover{border-color:rgba(180,244,251,.4)}
 #lyr-sub.drag{cursor:grabbing;border-color:#b4f4fb;background:rgba(8,22,48,.25)}
-#lyr-sub.dim{opacity:.5}
+#lyr-sub.dim:not(.off){opacity:.5}
 #lyr-sub .a{font-size:27px;font-weight:700;line-height:1.3;color:#fff;text-shadow:-2px 0 #071a35,2px 0 #071a35,0 -2px #071a35,0 2px #071a35,-2px -2px #071a35,2px 2px #071a35,-2px 2px #071a35,2px -2px #071a35,0 4px 0 rgba(0,0,0,.35)}
 #lyr-sub .b{margin-top:4px;font-size:18px;line-height:1.3;color:#d5e2f2;text-shadow:-2px 0 #071a35,2px 0 #071a35,0 -2px #071a35,0 2px #071a35,-2px -2px #071a35,2px 2px #071a35,-2px 2px #071a35,2px -2px #071a35}
 #lyr-sub .a:empty,#lyr-sub .b:empty{display:none}
-#lyr-sub .a.in{animation:lyrin .24s steps(3)}
-@keyframes lyrin{from{opacity:0;transform:translateY(6px)}}
+#lyr-sub .a,#lyr-sub .b{transition:opacity .38s ease,transform .38s ease}
+#lyr-sub .fade{opacity:0;transform:translateY(-5px)}
+#lyr-sub .enter{opacity:0;transform:translateY(7px);transition:none}
 #w-lyrics{width:400px}
 #w-lyrics .body{padding:8px 12px 8px;display:flex;flex-direction:column;gap:6px}
 #lyr-head{font-size:15px;color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
 #lyr-lines{position:relative;height:300px;overflow-y:auto;text-align:center;padding:4px 6px;scrollbar-width:thin;scrollbar-color:#40597f transparent;overscroll-behavior:contain}
 #lyr-lines.sync{padding:130px 6px}
-#lyr-lines p{margin:0;padding:3px 0;font-size:17px;line-height:1.4;color:#a9bdd8;overflow-wrap:anywhere}
+#lyr-lines p{margin:0;padding:3px 0;font-size:17px;line-height:1.4;color:#a9bdd8;overflow-wrap:anywhere;transition:color .6s ease,transform .6s ease,text-shadow .6s ease}
 #lyr-lines.sync p{color:#7f96b8}
 #lyr-lines.sync p.past,#lyr-lines p.gap{color:#4d6487}
-#lyr-lines.sync p.on{font-size:21px;font-weight:700;color:#63e6f7;text-shadow:0 0 8px rgba(54,217,239,.45)}
+#lyr-lines.sync p.on{color:#7eeefb;transform:scale(1.12);text-shadow:0 0 8px rgba(54,217,239,.4)}
 #lyr-lines .msg{padding:110px 14px 0;font-size:17px;line-height:1.5;color:var(--dim)}
 #lyr-ctl{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--dim);border-top:2px solid #233a5e;padding-top:8px}
 #lyr-ctl button{height:30px;padding:0 9px;border:2px solid var(--edge2);border-radius:6px;background:#0e2444;font-size:15px}
@@ -350,7 +352,7 @@ html,body{overscroll-behavior:none}
 <div id="app">
   <header id="titlebar">
     <svg class="ic heart" data-ic="heart-solid"></svg>
-    <div class="ttl">FOREVER YOUNG v0.7.0 <span style="font-weight:400">♫</span></div>
+    <div class="ttl">FOREVER YOUNG v0.7.1 <span style="font-weight:400">♫</span></div>
     <button class="wbtn" id="b-min" title="풍경만 보기" aria-label="풍경만 보기"><svg class="ic" data-ic="minus"></svg></button>
     <button class="wbtn" id="b-max" title="전체 화면" aria-label="전체 화면"><svg class="ic" data-ic="square"></svg></button>
     <button class="wbtn close" id="b-close" title="닫기" aria-label="닫기"><svg class="ic" data-ic="close"></svg></button>
@@ -1812,8 +1814,20 @@ const Lyrics = (() => {
     const ps = box.children;
     for (let j = 0; j < ps.length; j++) { ps[j].classList.toggle("past", j < i); ps[j].classList.toggle("on", j === i); }
     if (!WM.isOpen("lyrics") || (!now && Date.now() < holdScroll)) return;
-    const p = i >= 0 ? ps[i] : null;
-    box.scrollTo({ top: p ? p.offsetTop - box.clientHeight / 2 + p.offsetHeight / 2 : 0, behavior: now || cfg.motion === "off" ? "auto" : "smooth" });
+    const p = i >= 0 ? ps[i] : null, top = p ? p.offsetTop - box.clientHeight / 2 + p.offsetHeight / 2 : 0;
+    cancelAnimationFrame(glideF);
+    if (now || cfg.motion === "off") { box.scrollTop = top; return; }
+    const from = box.scrollTop, d = top - from, t0 = performance.now(), dur = 900;   // a slow, soft glide to the next line
+    const step = t => { const k = Math.min(1, (t - t0) / dur); box.scrollTop = from + d * (0.5 - Math.cos(Math.PI * k) / 2); if (k < 1) glideF = requestAnimationFrame(step); };
+    glideF = requestAnimationFrame(step);
+  }
+  let glideF = 0;
+  /* the subtitle changes softly: the old line fades up and out, the new one fades in */
+  function swap(el, txt) {
+    clearTimeout(el._t);
+    if (cfg.motion === "off" || !el.textContent || sub.classList.contains("off")) { el.classList.remove("fade"); el.textContent = txt; place(); return; }
+    el.classList.add("fade");
+    el._t = setTimeout(() => { el.textContent = txt; el.classList.remove("fade"); el.classList.add("enter"); place(); void el.offsetWidth; el.classList.remove("enter"); }, 380);
   }
   function place() {
     if (sub.hidden) return;
@@ -1822,13 +1836,18 @@ const Lyrics = (() => {
     sub.style.left = Math.round(clamp(pos.x * deskW, w / 2 + 6, deskW - w / 2 - 6)) + "px";
     sub.style.top = Math.round(clamp(pos.y * deskH - h, 6, deskH - h - 6)) + "px";
   }
+  let hideT = 0;
   function setSub(a, b, dim) {
     const show = cfg.sub === "on" && !!(a || b);
-    if (sub.hidden === show) { sub.hidden = !show; lastA = lastB = null; }
-    if (!show) return;
-    if (a !== lastA) { A.textContent = a; A.classList.remove("in"); if (a && cfg.motion !== "off") { void A.offsetWidth; A.classList.add("in"); } }
-    if (b !== lastB) B.textContent = b;
-    if (a !== lastA || b !== lastB) { lastA = a; lastB = b; place(); }
+    if (!show) {                                           // fade away rather than vanish
+      if (!sub.hidden && !sub.classList.contains("off")) { sub.classList.add("off"); clearTimeout(hideT); hideT = setTimeout(() => { if (sub.classList.contains("off")) { sub.hidden = true; A.textContent = B.textContent = ""; lastA = lastB = null; } }, cfg.motion === "off" ? 0 : 480); }
+      return;
+    }
+    clearTimeout(hideT);
+    if (sub.hidden) { sub.hidden = false; sub.classList.add("off"); A.textContent = a; B.textContent = b; lastA = a; lastB = b; place(); void sub.offsetWidth; }
+    if (a !== lastA) { lastA = a; swap(A, a); }
+    if (b !== lastB) { lastB = b; swap(B, b); }
+    sub.classList.remove("off");
     sub.classList.toggle("dim", !!dim);
   }
   function frame() {
